@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Labyrinthe Givré — La Mare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/labyrinthe.css" />
+    <script src="js/labyrinthe.js" defer></script>
+  </head>
+  <body>
+    <canvas id="game" aria-label="Labyrinthe du musée givré"></canvas>
+
+    <!-- ===== Menu ===== -->
+    <section id="menu" class="overlay">
+      <form class="panel menu" id="menu-form" autocomplete="off">
+        <p class="kicker">Musée des inventions givrées</p>
+        <h1>Labyrinthe <span>Givré</span></h1>
+        <p class="pitch">
+          Un pingouin, un musée gelé, des portes farfelues… et une seule
+          sortie.
+        </p>
+
+        <fieldset class="modes">
+          <legend>Mode</legend>
+          <label
+            ><input type="radio" name="mode" value="1" checked /><span
+              >Solo</span
+            ></label
+          >
+          <label
+            ><input type="radio" name="mode" value="2" /><span
+              >Duo</span
+            ></label
+          >
+        </fieldset>
+
+        <label class="field"
+          >Pseudo J1 <small id="keys1">ZQSD ou flèches</small>
+          <input id="name1" maxlength="12" placeholder="Pingu" />
+        </label>
+        <label class="field" id="field2" hidden
+          >Pseudo J2 <small>Flèches</small>
+          <input id="name2" maxlength="12" placeholder="Pinga" />
+        </label>
+
+        <button type="submit" class="px big">Jouer</button>
+        <div class="row">
+          <button type="button" class="px" data-open="help">Aide</button>
+          <button type="button" class="px" data-open="scores">
+            Classement
+          </button>
+          <a class="px" href="index.html">Accueil</a>
+        </div>
+        <p class="secret" id="secret" hidden>✦ Pingouin doré débloqué ✦</p>
+      </form>
+    </section>
+
+    <!-- ===== Aide ===== -->
+    <section id="help" class="overlay" hidden>
+      <div class="panel text">
+        <h2>Comment jouer</h2>
+        <p>
+          Tu es un pingouin enfermé la nuit dans le <b>musée des inventions
+          givrées</b>. Des portes apparaissent dans le labyrinthe au fur et à
+          mesure que tu avances : franchis-les pour marquer des points
+          (<b>1 point en moyenne</b> par porte) et déclencher un effet
+          surprise.
+        </p>
+        <p>
+          L'une d'elles finit toujours par être <b>la sortie</b> — et plus le
+          temps passe, plus elle a de chances d'apparaître (jauge
+          <b>SORTIE</b>). Franchir la sortie termine la partie. À 5 minutes, le
+          musée ferme : toutes les portes mènent dehors.
+        </p>
+
+        <h3>Commandes</h3>
+        <ul>
+          <li><b>Solo</b> : ZQSD (ou WASD) ou flèches</li>
+          <li><b>Duo</b> : J1 ZQSD / WASD — J2 flèches</li>
+          <li><b>Échap</b> : pause — <b>M</b> : couper le son</li>
+          <li>Sur mobile : la croix directionnelle à l'écran</li>
+        </ul>
+
+        <h3>Ce que rapporte une porte</h3>
+        <p>
+          Chaque porte franchie donne <b>0, 1 ou 2 points</b> (1 dans 60 % des
+          cas, 1 point en moyenne), puis déclenche <b>un</b> effet. Toutes les
+          portes se ressemblent et l'effet n'est tiré qu'au moment où tu passes.
+          Reprendre un effet déjà actif remet son chrono à zéro ; un message
+          te prévient quand un effet se termine.
+        </p>
+
+        <h3>Les effets en détail</h3>
+        <table class="topo">
+          <tr><th>Porte</th><th>Effet</th><th class="num">Durée</th></tr>
+          <tr><td><i style="--c: #c99bff"></i>Inverseur Polaire</td><td>haut et bas, gauche et droite échangés (bord violet)</td><td class="num">10 s</td></tr>
+          <tr><td><i style="--c: #7fe0ff"></i>Téléporteur à harengs</td><td>t'envoie 14 à 45 pas plus loin</td><td class="num">—</td></tr>
+          <tr><td><i style="--c: #ffb3c7"></i>Gramophone farceur</td><td>un son absurde, puis tes pas couinent</td><td class="num">12 s</td></tr>
+          <tr><td><i style="--c: #ffd23f"></i>Combinaison anti-gel</td><td>immortel : toucher un Frigo-Tron = BONK, +1</td><td class="num">12 s</td></tr>
+          <tr><td><i style="--c: #8fa3b8"></i>Lunettes embuées</td><td>vision réduite à ~2 cases</td><td class="num">12 s</td></tr>
+          <tr><td><i style="--c: #fff3b0"></i>Lampe frontale 3000</td><td>vision portée à ~9 cases</td><td class="num">14 s</td></tr>
+          <tr><td><i style="--c: #ff9df0"></i>Négatoscope polaire</td><td>toutes les couleurs sont inversées</td><td class="num">10 s</td></tr>
+          <tr><td><i style="--c: #ffd23f"></i>Quête du conservateur</td><td>retrouve l'objet perdu (suis la flèche jaune) : +3</td><td class="num">45 s</td></tr>
+          <tr><td><i style="--c: #7fe0ff"></i>Mini-jeu : pêche</td><td>une flèche quand le curseur est dans le vert : +2</td><td class="num">7 s</td></tr>
+          <tr><td><i style="--c: #c99bff"></i>Mini-jeu : danse</td><td>retiens 4 flèches puis rejoue-les : +3</td><td class="num">7 s</td></tr>
+          <tr><td><i style="--c: #c9b08a"></i>Porte en carton</td><td>il ne se passe rien</td><td class="num">—</td></tr>
+          <tr><td><i style="--c: #9be7c4"></i>La sortie</td><td>fin de la partie, +3</td><td class="num">—</td></tr>
+        </table>
+        <p>
+          Les lunettes et la lampe s'annulent l'une l'autre. Pendant un
+          mini-jeu tu ne bouges pas, mais les robots ne peuvent pas t'attraper.
+        </p>
+
+        <h3>Attention aux Frigo-Trons</h3>
+        <p>
+          Ces robots-frigos gardent le musée et se rapprochent quand tu passes
+          près d'eux. S'ils te touchent : gelé 1,5 s, -1 point, puis 3 s
+          d'invulnérabilité (tu clignotes). Immortel ? Fonce-leur dedans :
+          <b>BONK</b>, +1 point.
+        </p>
+
+        <h3>Duo</h3>
+        <p>
+          Même labyrinthe, mêmes portes, écran partagé. La partie s'arrête dès
+          que l'un de vous trouve la sortie : le meilleur score gagne.
+        </p>
+        <p class="muted">
+          Des combinaisons de portes cachent des secrets… et certains mots
+          tapés au clavier pendant la partie aussi.
+        </p>
+        <button type="button" class="px" data-close>Fermer</button>
+      </div>
+    </section>
+
+    <!-- ===== Classement ===== -->
+    <section id="scores" class="overlay" hidden>
+      <div class="panel text">
+        <h2>Classement</h2>
+        <div class="tabs" id="tab-mode" role="group" aria-label="Mode">
+          <button type="button" class="tab" data-mode="Solo">Solo</button>
+          <button type="button" class="tab" data-mode="Duo">Duo</button>
+        </div>
+        <div class="tabs small" id="tab-crit" role="group" aria-label="Trier par">
+          <button type="button" class="tab" data-crit="score">Points</button>
+          <button type="button" class="tab" data-crit="doors">Portes</button>
+          <button type="button" class="tab" data-crit="time">Temps</button>
+          <button type="button" class="tab" data-crit="secrets">Secrets</button>
+        </div>
+        <div id="scores-list"></div>
+        <p class="muted note">
+          Meilleur résultat de chaque pseudo, enregistré sur cet appareil.
+          « Temps » ne compte que les parties où la sortie a été trouvée.
+        </p>
+        <div class="row">
+          <button type="button" class="px" data-close>Fermer</button>
+          <button type="button" class="px danger" id="scores-clear">
+            Effacer
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Pause ===== -->
+    <section id="pause" class="overlay" hidden>
+      <div class="panel">
+        <h2>Pause</h2>
+        <div class="row col">
+          <button type="button" class="px big" id="resume">Reprendre</button>
+          <button type="button" class="px" data-open="help">Aide</button>
+          <button type="button" class="px danger" id="quit">Abandonner</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Fin de partie ===== -->
+    <section id="end" class="overlay" hidden>
+      <div class="panel text">
+        <h2 id="end-title"></h2>
+        <p id="end-sub"></p>
+        <p id="end-record" class="record" hidden></p>
+        <div id="end-stats"></div>
+        <div class="row">
+          <button type="button" class="px big" id="again">Rejouer</button>
+          <button type="button" class="px" data-open="scores">Classement</button>
+          <button type="button" class="px" id="to-menu">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Croix directionnelle (tactile) ===== -->
+    <div class="dpad" id="dpad" hidden>
+      <button type="button" data-dir="up" aria-label="Haut">▲</button>
+      <button type="button" data-dir="left" aria-label="Gauche">◀</button>
+      <button type="button" data-dir="right" aria-label="Droite">▶</button>
+      <button type="button" data-dir="down" aria-label="Bas">▼</button>
+    </div>
+
+    <button type="button" id="sound" class="px small sound">Son : oui</button>
+  </body>
+</html>
