@@ -1,8 +1,485 @@
+:root {
+  /* Toute la scène est dessinée dans un cadre 16:10 qui s'adapte à la fenêtre.
+       --u = 1 % de la largeur de ce cadre : toutes les tailles en dépendent,
+       donc portes, écriteaux et textes gardent les mêmes proportions partout. */
+  --ratio: 1.6;
+  --sw: min(100vw, 100dvh * var(--ratio));
+  --u: calc(var(--sw) / 100);
+
+  --d: calc(46 * var(--u)); /* profondeur de la pièce */
+  --persp: calc(52 * var(--u)); /* distance caméra */
+
+  /* Palette froide */
+  --ice-1: #ddf0f9;
+  --ice-2: #b3dcef;
+  --ice-3: #86c1e0;
+  --ice-4: #57a3d2;
+  --ice-5: #2f78ae;
+  --ink: #183f63; /* traits et texte */
+  --night: #0f2a44;
+
+  /* Bois des portes */
+  --wood-1: #955b31;
+  --wood-2: #7a4522;
+  --wood-3: #5c3114;
+  --wood-dark: #3f220c;
+
+  /* Tapis rouge */
+  --carpet-1: #bd2630;
+  --carpet-2: #8a121b;
+  --gold: #d9a93c;
+
+  /* Ce qu'on aperçoit derrière chaque porte */
+  --inside-musee: radial-gradient(
+    ellipse at 50% 80%,
+    #ffe2a6 0%,
+    #f7a849 40%,
+    #8a4313 100%
+  );
+  --inside-pingouin: radial-gradient(
+    ellipse at 50% 80%,
+    #ff9be0 0%,
+    #a54cf0 45%,
+    #2a1060 100%
+  );
+  --inside-laby: radial-gradient(
+    ellipse at 50% 80%,
+    #8ff5d0 0%,
+    #229f8f 45%,
+    #0b3340 100%
+  );
+}
+
+/* Téléphone / écran en portrait : cadre plus haut pour remplir l'écran,
+     et écriteaux un peu plus gros pour rester lisibles au doigt */
+@media (orientation: portrait) {
+  :root {
+    --ratio: 0.72;
+  }
+  .sign--musee {
+    font-size: calc(4 * var(--u)) !important;
+  }
+  .sign--laby,
+  .sign--pingouin {
+    font-size: calc(3.6 * var(--u)) !important;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Consigne adaptée : souris ou écran tactile */
+.hint-touch {
+  display: none;
+}
+@media (hover: none) {
+  .hint-mouse {
+    display: none;
+  }
+  .hint-touch {
+    display: block;
+  }
+}
 
 body {
-    font-family: Arial, sans-serif;
-    background-color: #121212;
-    color: white;
-    text-align: center;
-    padding: 50px;
+  overflow: hidden;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  /* fond autour du cadre (écrans très larges ou en portrait) */
+  background: linear-gradient(
+    180deg,
+    var(--ice-3),
+    var(--ice-2) 50%,
+    var(--ice-3)
+  );
+  color: var(--ink);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- La pièce en 3D ---------- */
+.scene {
+  width: var(--sw);
+  height: calc(var(--sw) / var(--ratio));
+  perspective: var(--persp);
+  perspective-origin: 50% 50%;
+  overflow: hidden;
+}
+
+.room {
+  pointer-events: none; /* sinon .room (plan z=0) intercepte la souris */
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.wall {
+  position: absolute;
+  border: 1px solid rgba(29, 74, 115, 0.45);
+}
+
+/* Givre léger au bas des murs */
+.back::after,
+.left::after,
+.right::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10%;
+  background: linear-gradient(
+    0deg,
+    rgba(240, 250, 255, 0.75),
+    rgba(240, 250, 255, 0)
+  );
+  pointer-events: none;
+}
+
+.back {
+  inset: 0;
+  transform: translateZ(calc(-1 * var(--d)));
+  background: linear-gradient(180deg, var(--ice-1), var(--ice-2));
+}
+
+.left {
+  top: 0;
+  left: 0;
+  width: var(--d);
+  height: 100%;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  background: linear-gradient(90deg, var(--ice-3), var(--ice-2));
+}
+
+.right {
+  top: 0;
+  right: 0;
+  width: var(--d);
+  height: 100%;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+  background: linear-gradient(-90deg, var(--ice-3), var(--ice-2));
+}
+
+.floor {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--d);
+  transform-origin: bottom center;
+  transform: rotateX(90deg);
+  background:
+      /* halo chaud devant le musée : le chemin principal */
+    radial-gradient(
+      ellipse 22% 30% at 50% 8%,
+      rgba(255, 214, 150, 0.55),
+      transparent 70%
+    ),
+    linear-gradient(0deg, var(--ice-2), var(--ice-1));
+}
+
+/* Tapis rouge : posé sur le sol, du bord avant jusqu'à la porte du musée */
+.carpet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 32%;
+  width: 36%;
+  background:
+      /* bordures dorées */
+    linear-gradient(
+      90deg,
+      var(--gold) 0 3%,
+      transparent 3% 97%,
+      var(--gold) 97%
+    ),
+    /* léger relief au centre */
+    linear-gradient(
+        90deg,
+        var(--carpet-2),
+        var(--carpet-1) 50%,
+        var(--carpet-2)
+      );
+  box-shadow: 0 0 0 1px rgba(80, 10, 15, 0.6);
+}
+
+.ceiling {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--d);
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+  background: linear-gradient(0deg, var(--ice-2), var(--ice-3));
+}
+
+/* ---------- Portes ---------- */
+.door {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  border-radius: 9999px 9999px 0 0; /* arc plein cintre */
+  perspective: calc(150 * var(--u)); /* ouverture projetée sur le mur */
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  pointer-events: auto;
+  border: 2px solid var(--wood-dark);
+  transition: box-shadow 0.3s;
+  z-index: 1; /* devant le givre du bas des murs */
+}
+.door--musee {
+  background: var(--inside-musee);
+}
+.door--pingouin {
+  background: var(--inside-pingouin);
+}
+.door--laby {
+  background: var(--inside-laby);
+}
+
+.door:hover,
+.door:focus-visible {
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.8),
+    0 0 calc(2.5 * var(--u)) rgba(107, 187, 229, 0.8);
+}
+
+.leaf {
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--wood-dark);
+  background:
+      /* joints entre les planches */
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(25% - 2px),
+      rgba(60, 30, 10, 0.55) calc(25% - 2px) 25%
+    ),
+    /* veinage léger */
+    repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.05) 0 3px,
+        transparent 3px 9px
+      ),
+    linear-gradient(180deg, var(--wood-1), var(--wood-2) 55%, var(--wood-3));
+  transform-origin: left center;
+  transition: transform 0.9s cubic-bezier(0.3, 0.1, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 30%;
+  gap: 0.4em;
+}
+
+.leaf .name {
+  color: #fff4dc;
+  font-size: calc(4.2 * var(--u));
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(40, 18, 4, 0.8);
+}
+
+/* poignée */
+.leaf::after {
+  content: "";
+  position: absolute;
+  right: 9%;
+  top: 58%;
+  width: 6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1b8, #d9a52e 60%, #8a5d0f);
+  border: 1px solid var(--wood-dark);
+}
+
+/* Ouverture au clic (classe ajoutée en JS) */
+.door.is-open .leaf {
+  transform: rotateY(-78deg);
+}
+
+/* Musée = chemin principal : plus grand, cadre doré, badge */
+.door--musee .name {
+  font-size: calc(6.5 * var(--u));
+}
+.door--musee .badge {
+  font-size: calc(1.9 * var(--u));
+  font-weight: 600;
+  color: var(--night);
+  background: linear-gradient(180deg, #ffe7a3, #ffc65a);
+  padding: 0.25em 0.8em;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+}
+.door--musee {
+  box-shadow:
+    0 0 0 calc(0.6 * var(--u)) #ffd27a,
+    0 0 0 calc(0.6 * var(--u) + 2px) var(--ink);
+}
+.door--musee:hover,
+.door--musee:focus-visible {
+  box-shadow:
+    0 0 0 calc(0.6 * var(--u)) #ffd27a,
+    0 0 0 calc(0.6 * var(--u) + 2px) var(--ink),
+    0 0 calc(4 * var(--u)) rgba(255, 200, 110, 0.9);
+}
+
+/* Placement : en % du mur qui la porte */
+.door--musee {
+  left: 30%;
+  width: 40%;
+  height: 80%;
+}
+/* murs latéraux : 0% = bord avant (près de nous), 100% = fond */
+.door--laby {
+  left: 6%;
+  width: 40%;
+  height: 62%;
+}
+.door--pingouin {
+  right: 6%;
+  width: 40%;
+  height: 62%;
+}
+.door--laby .name,
+.door--pingouin .name {
+  font-size: calc(3 * var(--u));
+}
+
+/* ---------- Écriteaux ---------- */
+.sign {
+  position: absolute;
+  pointer-events: auto;
+  cursor: help;
+  outline: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.35em 0.8em 0.35em 0.45em;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fff3c4, #ffd36b);
+  border: 2px solid var(--ink);
+  color: var(--night);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 12px rgba(15, 42, 68, 0.18);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+  z-index: 1;
+}
+.sign:hover,
+.sign:focus-visible {
+  transform: translateY(-3px);
+  box-shadow:
+    0 10px 18px rgba(15, 42, 68, 0.25),
+    0 0 0 3px rgba(255, 255, 255, 0.9);
+}
+/* petite pastille "i" */
+.sign i {
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.8em;
+  font-family: Georgia, serif;
+}
+/* ficelle */
+.sign::before {
+  content: "";
+  position: absolute;
+  left: 30%;
+  bottom: 100%;
+  width: 40%;
+  height: 1.1em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Cpolyline points='0,10 5,0 10,10' fill='none' stroke='%231d4a73' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    no-repeat center / 100% 100%;
+}
+
+.sign--musee {
+  left: 8%;
+  top: 52%;
+  font-size: calc(2.6 * var(--u));
+}
+.sign--laby {
+  right: 5%;
+  top: 50%;
+  font-size: calc(2.6 * var(--u));
+}
+.sign--pingouin {
+  left: 5%;
+  top: 50%;
+  font-size: calc(2.6 * var(--u));
+}
+
+/* ---------- Info-bulle (2D, positionnée en JS au-dessus de l'écriteau) ---------- */
+.tooltip {
+  position: fixed;
+  z-index: 20;
+  max-width: min(340px, 86vw);
+  padding: 1em 1.15em;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid var(--ink);
+  box-shadow: 0 14px 30px rgba(15, 42, 68, 0.25);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.18s,
+    transform 0.18s;
+}
+.tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.tooltip h2 {
+  font-size: 1.05rem;
+  margin-bottom: 0.35em;
+}
+.tooltip p {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #2c4f6e;
+}
+.tooltip .hint {
+  margin-top: 0.6em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ice-5);
+}
+
+/* Voile blanc qui "avale" l'écran juste avant de changer de page */
+.fade {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--ice-1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease 0.55s;
+}
+.fade.is-on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf,
+  .tooltip,
+  .sign,
+  .fade {
+    transition: none;
+  }
 }
