@@ -71,3 +71,97 @@ Les navigateurs se connectent directement entre eux (WebRTC) ; le serveur public
 | Code NUIT | taper le mot pendant la partie | vision augmentée 20 s pour tout le monde |
 
 Chaque code ne marche qu'une fois par partie et compte comme un secret trouvé.
+
+Jeu de rôle des pingouins
+
+Petit RPG en vue de dessus, en JavaScript et Canvas 2D, sans bibliothèque. On explore une île, on parle aux pingouins et on accomplit deux quêtes.
+
+Les deux codes
+Code	Rôle
+Version actuelle (script principal, appelé ici index.js)	Le jeu complet : carte, collisions, PNJ, dialogues, musique, quêtes
+Ancienne version	Premier prototype, conservé pour mémoire. Il ne se lance pas
+
+Ne chargez qu'un seul des deux dans la page.
+
+Fichiers attendus
+
+Les noms index.html, index.js et data/npcs.js sont indicatifs : gardez les vôtres.
+
+index.html
+index.js
+data/
+  collisions.js     -> const collisions = [...]
+  npcs.js           -> const npcsData = [...]
+images/
+  map.png
+  manchot.png
+
+Les données doivent être chargées avant le jeu :
+
+html
+<meta charset="UTF-8">
+<canvas></canvas>
+
+<!-- Facultatif : musique et bouton pour couper le son -->
+<audio id="bg-music" src="VOTRE_MUSIQUE.mp3" loop></audio>
+<button id="mute-btn">🔊</button>
+
+<script src="data/collisions.js"></script>
+<script src="data/npcs.js"></script>
+<script src="index.js"></script>
+
+Le bouton doit être positionné en CSS pour rester visible par-dessus le canvas.
+
+Commandes
+Touche	Action
+Z / W / flèche haut	Monter
+Q / A / flèche gauche	Aller à gauche
+S / flèche bas	Descendre
+D / flèche droite	Aller à droite
+Espace / Entrée	Parler, fouiller, passer au texte suivant
+P	Afficher la case du joueur dans la console (F12)
+Quêtes
+
+Un ! signale une quête disponible, ✦ l'objectif et ? le retour à faire. Les deux quêtes peuvent être menées en même temps.
+
+Quête	Donneur	Objectif
+Matériaux	PNJ 3 (col 32, ligne 31)	Fouiller l'arbre (col 22.5, ligne 29)
+Nouvelle arme	PNJ 4 (col 18, ligne 42)	Parler au pingouin blessé, PNJ 2 (col 58, ligne 19)
+
+La progression n'est pas sauvegardée : recharger la page remet les quêtes à zéro.
+
+Fonctionnement de la version actuelle
+Carte : cases de 48 px, 500 colonnes, image agrandie 4 fois.
+Départ : devant la porte de la maison de gauche (spawnCol, spawnRow).
+Déplacement : le joueur reste au centre de l'écran, c'est le décor qui défile (3 px par image affichée).
+Collisions : toute case différente de 0 dans collisions est un obstacle. Seule la moitié basse du joueur est prise en compte.
+PNJ : les cases voisines non nulles de npcsData forment un seul PNJ. Ils sont numérotés à partir de 0, de haut en bas puis de gauche à droite.
+Dialogues : le texte s'écrit lettre par lettre. Un premier appui affiche toute la phrase, le suivant passe à la suite.
+Musique : elle démarre à la première touche ou au clic sur le bouton, à 30 % du volume.
+Redimensionnement : le canvas suit la taille de la fenêtre et le joueur reste centré.
+Principales parties du code
+Élément	Rôle
+Boundary, NPC, Sprite	Obstacles, personnages et images
+dialogues	Répliques des PNJ, dans l'ordre de leur numéro
+canMove, rectangularCollision	Détection des collisions
+handleInteract, drawDialogue	Ouverture et affichage des dialogues
+animate	Boucle principale
+QUETES (fin du fichier)	Définition et suivi des quêtes
+Personnaliser
+Répliques d'un PNJ : modifier dialogues.
+Répliques d'une quête : modifier debut, recherche, trouve, retour et fini dans QUETES. Pour les PNJ 3 et 4, elles remplacent celles de dialogues.
+Donneur ou objectif : pnj: numéro désigne le donneur. cible vaut { col, ligne } pour un lieu ou { pnj: numéro } pour un personnage.
+Voir les zones : SHOW_NPC_ZONES = true pour les PNJ. Pour les obstacles, remplacer le dernier 0 de rgba(255, 0, 0, 0) par 0.4.
+Ancienne version : pourquoi elle ne se lance pas
+Erreur de syntaxe sur les deux lignes .src des images.
+Virgules manquantes dans la création de player.
+offset est déclaré deux fois.
+foreach est écrit à la place de forEach.
+let lastKey dans le switch crée une variable locale, ce qui bloque le déplacement.
+Les quatre directions modifient position.y de la même façon.
+Dépannage
+Problème	À vérifier
+Écran noir	Chemin de images/map.png, erreurs dans la console
+Aucun obstacle ou PNJ	Ordre des balises <script>
+Erreur dans les quêtes	npcsData doit contenir les PNJ 2, 3 et 4
+Accents mal affichés	<meta charset="UTF-8"> et fichiers enregistrés en UTF-8
