@@ -66,7 +66,7 @@ function displayPosts(exhibitions, container) {
 
     const image = item.querySelector(".objet");
     if (post.img) {
-      image.src = post.img;
+      image.src = "/"+post.img;
       image.alt = post.title || "Image de l'exposition";
       image.hidden = false;
     } else {

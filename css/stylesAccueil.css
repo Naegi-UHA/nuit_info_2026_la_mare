@@ -481,7 +481,7 @@ section::-webkit-scrollbar-thumb {
   width: 48%;
   height: 54%;
   transform: none;
-  object-fit: cover;
+  object-fit: contain;
   filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .45));
 }
 

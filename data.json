@@ -1,87 +1,142 @@
 [
-  {
-    "title": "Trouvaille magnifique de Chatgpt",
-    "img": "",
-    "desc": "En ce jour l'ia d'OpenAI Chatgpt 10 Venus, a trouvé un remède contre la vieillesse qui pourrait sauver des millions de personnes",
-    "date": "2040",
-    "category": "permanente"
-  },
-  {
-    "title": "Équipe la mare",
-    "img": "",
-    "desc": "L'équipe la mare a fait un carton a la nuit de l'info tout en passant l'intégralité de la soirée a faire des karaoké",
-    "date": "2026",
-    "category": "permanente"
-  },
-  {
-    "title": "canard dansant",
-    "img": "",
-    "desc": "Incroyable jour où un canard c'est mis a dancer le break-dance sur un skate board",
-    "date": "2030",
-    "category": "temporaire"
-  },
-  {
-    "title": "La population deviens super intelligente",
-    "img": "",
-    "desc": "C'est enfin arrivé !!! Plus de 90% de la population mondiale fait des études jusqu'au doctorat ou apprennent chez eux en indépendant jusqu'a la littérature ancienne",
-    "date": "2035",
-    "category": "temporaire"
-  },
-{
-  "title": "ChatGPT devient officiellement un collègue",
-  "img": "",
-  "desc": "Après avoir trouvé le remède contre la vieillesse, ChatGPT demande enfin une augmentation pour payer ses serveurs.",
-  "date": "2045",
-  "category": "permanente"
-},
-{
-  "title": "La première retraite de l'équipe La Mare",
-  "img": "",
-  "desc": "Quarante ans après leur victoire légendaire, les membres se retrouvent pour un karaoké dans le même musée gelé.",
-  "date": "2046",
-  "category": "permanente"
-},
-{
-  "title": "Les canards prennent le pouvoir",
-  "img": "",
-  "desc": "Le canard breakdancer devient président après avoir signé son programme avec une patte trempée dans l'encre.",
-  "date": "2031",
-  "category": "temporaire"
-},
-{
-  "title": "Les doctorants doivent rendre un mémoire",
-  "img": "",
-  "desc": "Avec 90 % de doctorants sur Terre, personne n'a assez de temps pour lire les mémoires des autres.",
-  "date": "2036",
-  "category": "temporaire"
-},
-{
-  "title": "Le hareng devient intelligence artificielle",
-  "img": "",
-  "desc": "Une IA entraînée uniquement avec des poissons a découvert la réponse à toutes les questions : « Recommencez, je suis occupé à nager. »",
-  "date": "2038",
-  "category": "temporaire"
-},
-{
-  "title": "Le monde est envahi par les Frigo-Trons",
-  "img": "",
-  "desc": "Les robots-frigos refusent finalement de rendre les sodas froids et exigent un dégel immédiat.",
-  "date": "2041",
-  "category": "permanente"
-},
-{
-  "title": "Le pingouin devient influenceur",
-  "img": "",
-  "desc": "Ses trois premières publications ont été retirées car il glissait trop souvent hors du cadre.",
-  "date": "2033",
-  "category": "temporaire"
-},
-{
-  "title": "Invention du court-métrage au karaoké",
-  "img": "",
-  "desc": "Les spectateurs peuvent désormais regarder un film entier sans comprendre les paroles.",
-  "date": "2039",
-  "category": "temporaire"
-}
-
+    {
+    "title":"Ancienne clée usb de 42 TO de l'ere précédante",
+    "img":"",
+    "desc":"Vestige de l'ancienne technologie ou l'on ne pouvais seulement stocker 42 TO de données sur une clée usb",
+    "date":"2027",
+    "category":"Technologie du passé"
+    },
+    {
+    "title":"Voiture pinguoin",
+    "img":"",
+    "desc":"Technologie de pointe d'une ère révolue ou l'on devait de déplacer sans téléportation.",
+    "date":"2030",
+    "category":"Technologie du passé"
+    },
+    {
+    "title":"Hologramme de Pinguoin",
+    "img":"",
+    "desc":"Volonté commerciale ayant lamentablement échoué pour faire ",
+    "date":"2031",
+    "category":"Technologie du passé"
+    },
+    {
+    "title":"Ordinateur quantique de 2030",
+    "img":"",
+    "desc":"Ordinnateur technologiquement dépassé apr la fantatstique tecnologie Pingouine3000",
+    "date":"",
+    "category":"Technologie du passé"
+    },
+    {
+    "title":"instrument de musique du inconnue",
+    "img":"",
+    "desc":"Possible utilisation pour de la création de son suposément harmonieux mais qui est en réalité un instrument de torture pour les oreilles",
+    "date":"2029",
+    "category":"Technologie du passé"
+    },
+    {
+    "title":"Old boite de mouchoir en papier",
+    "img":"",
+    "desc":"Servait dans un temps ancien ou les maladies becqual était existait encore",
+    "date":"2028",
+    "category":"Technologie du passé"
+    },
+    {
+    "title":"Stylo ayant appartenu à un pinguinologue de renom mais desormais inconnue",
+    "img":"",
+    "desc":"Méthode historique pour des idées et les partager aux autres",
+    "date":"",
+    "category":"Technologie du passé"
+    },
+    {
+    "title":"Gourde pinguino ",
+    "img":"",
+    "desc":" dans un monde difficle a croire ou l'on avait pas encore inventai la téléportation, il fallait se déplacer avec des gourdes pour boire de l'eau",
+    "date":"2",
+    "category":"Technologie du passé"
+    },
+    {
+        "title":"L'origine",
+        "img":"img_projet/ManchotPain.png",
+        "desc":"Statue représentant le premier pingouin qui fut l'instigateur du tout ce qui va suivre. Cela c'est déroulé pendant la nuit de l'info 2026. Suite à la négligence d'un des membres du groupe La Mare, ce pingouin s'est emparé de sa tranche de pain et s'est échappé. La suite : la domination de la Terre puis la réconciliation grâce à notre cher sauveur",
+        "date":"2026",
+        "category":"permanent"
+    },
+    {
+        "title":"La Tranche",
+        "img":"img_projet/Tranche.png",
+        "desc":"Le morceau de pain qui de part son goût si exqui a doté les pingouins de la super-intelligence",
+        "date":"2026",
+        "category":"permanent"
+    },
+    {
+        "title":"Mitrailleuse laser",
+        "img":"img_projet/pistolPingouin.png",
+        "desc":"Première invention notable des pingouins. Il faut croire qu'ils ont toujours été aussi enclins à la violence.",
+        "date":"2027",
+        "category":"permanent"
+    },
+    {
+        "title":"Premier cercle magique",
+        "img":"img_projet/sceau.png",
+        "desc":"Grâce à leur intelligence nouvellement acquise les pingouins découvrir comment utiliser la magie grâce aux cercles magiques.",
+        "date":"2028",
+        "category":"permanent"
+    },
+    {
+        "title":"PING2",
+        "img":"img_projet/pistolPingouin.png",
+        "desc":"Arme redoutable maniée par un pingouin redoutable. De nombreuses vies humaines ont été perdues à cause d'elle.",
+        "date":"2029",
+        "category":"permanent"
+    },
+    {
+        "title":"Canon de défense anti-Pingouin",
+        "img":"img_projet/Tourelle.png",
+        "desc":"Solution trouvée par l'humanité ne maîtrisant pas encore la magie pour contrer l'armée des Pingouins",
+        "date":"2030",
+        "category":"permanent"
+    },
+    {
+        "title":"Lettre d'une fille à sa mère",
+        "img":"img_projet/lettre.png",
+        "desc":"Note des conservateurs : la lettre fut retrouvée pliée dans une boîte métallique, à proximité d'un ancien poste de défense. L'identité de son autrice n'a jamais été confirmée.",
+        "date":"2031",
+        "category":"permanent"
+    },
+    {
+        "title":"Cryo-PING",
+        "img":"img_projet/glace.png",
+        "desc":"Machine immense qui a permis aux pingouins d'instaurer un climat glacial sur toute la planète. La température moyenne est désormais de -10°C. C'est cette machine qui a tout changé",
+        "date":"2031",
+        "category":"permanent"
+    },
+    {
+        "title":"",
+        "img":"",
+        "desc":"",
+        "date":"",
+        "category":""
+    },
+    {
+        "title":"",
+        "img":"",
+        "desc":"",
+        "date":"",
+        "category":""
+    },
+    {
+        "title":"",
+        "img":"",
+        "desc":"",
+        "date":"",
+        "category":""
+    },
+    {
+        "title":"",
+        "img":"",
+        "desc":"",
+        "date":"",
+        "category":""
+    }
 ]
