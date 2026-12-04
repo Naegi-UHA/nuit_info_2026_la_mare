@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Couloir - Expositions</title>
     <link rel="stylesheet" href="../css/stylesAccueil.css">
+    <link rel="stylesheet" href="/casse-site/assets/styles.css">
 </head>
 <body class="couloir">
         <header>
@@ -19,6 +20,10 @@
 
     <section id="categories" aria-label="Catégories des expositions">
     </section>
+
+    <button id="btnCasse" class="untouchable">Lancer la destruction</button>
+    <script src="../js/loop_create_door.js"></script>
+    <script src="/casse-site/assets/script.js"></script>
     <script src="../js/loop_create_door.js"></script>
     <script>
         loadExhibitions(document.querySelector("#categories"), null)

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Exposition</title>
     <link rel="stylesheet" href="../css/stylesAccueil.css">
+    <link rel="stylesheet" href="/casse-site/assets/styles.css">
 </head>
 
 <body class="couloir">
@@ -46,7 +47,9 @@
         </div>
     </div>
 
+    <button id="btnCasse" class="untouchable">Lancer la destruction</button>
     <script src="../js/loop_create_door.js"></script>
+    <script src="/casse-site/assets/script.js"></script>
     <script>
         loadExhibitions(null, null, document.querySelector("#exhibition-page"))
             .catch(console.error);

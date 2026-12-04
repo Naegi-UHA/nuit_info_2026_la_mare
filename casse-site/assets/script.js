@@ -30,9 +30,9 @@
   `;
   document.head.append(style);
 
-  const pingouin = document.querySelector(".pinguin");
-
-  const flash = document.querySelector(".flash");
+  let pingouin = null;
+  let flash = null;
+  const bouton = document.getElementById("btnCasse");
 
   const chutes = [];
   const eclats = [];
@@ -76,21 +76,48 @@
     });
   }
 
-  document.addEventListener("click", (e) => {
+  function surClic(e) {
     const cible = e.target;
     if (cible.closest(INTOUCHABLE)) return;
 
+    e.preventDefault();
+    e.stopPropagation();
     tire();
 
     if (cible === document.body || cible === document.documentElement) {
       impactFond(e);
       return;
     }
+    detruire(cible, e);
+  }
 
+  const BLOQUES = ["mousedown", "mouseup", "pointerdown", "pointerup", "dblclick", "auxclick", "contextmenu", "submit"];
+  function bloque(e) {
+    if (e.target.closest?.(INTOUCHABLE)) return;
     e.preventDefault();
     e.stopPropagation();
-    detruire(cible, e);
-  }, true);
+  }
+
+  function lancerCasse() {
+    pingouin = document.createElement("div");
+    pingouin.className = "pinguin untouchable";
+    pingouin.innerHTML = '<img class="untouchable" src="/casse-site/gun.png" alt="pinguin">';
+
+    flash = document.createElement("div");
+    flash.className = "untouchable";
+
+    document.body.append(flash, pingouin);
+    document.body.classList.add("casse-actif");
+
+    document.addEventListener("click", surClic, true);
+    BLOQUES.forEach(t => document.addEventListener(t, bloque, true));
+    bouton.textContent = "Réparer le site";
+  }
+
+  bouton.addEventListener("click", () => {
+    if (pingouin) location.reload();
+    else lancerCasse();
+  });
 
   function impactFond(e) {
     const trou = document.createElement("div");
