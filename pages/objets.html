@@ -24,7 +24,7 @@
     </div>
     <main class="scene">
         <section class="objets">
-            <div class="categorie">
+            <div class="categorie" role="button" tabindex="0" data-texte="le text">
                 <div class="imagePart">
                     <div class="backroundRond"></div>
                     <img class="tableau" src="/images/tableau.png" alt="">
@@ -36,16 +36,18 @@
             </div>
         </section>
     </main>
-    <div class="content" id="content">
-        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et
-            dolore magna aliqua.</p>
-        <img class="guide" src="/images/pinguin.png" alt="">
+
+    <div class="histoire" id="histoireOverlay" role="dialog" aria-modal="true" aria-label="Description de l'objet" aria-hidden="true">
+    <div class="histoireScene">
+        <p class="bulleHistoire" id="texteHistoire"></p>
+        <img class="pinguinHistoire" src="/images/pinguin.png" alt="">
+    </div>
     </div>
 
     <div class="fixedHorloge">
         <img src="/images/horloge.png" alt="horloge">
     </div>
-    <script src="/js/scriptPinguin.js"></script>
+    <script src="/js/scriptObjets.js"></script>
 </body>
 
 </html>

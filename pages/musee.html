@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Accueil - Musée des expositions givrées</title>
     <link rel="stylesheet" href="../css/stylesAccueil.css">
 </head>
+
 <body>
     <header>
         <a href="/pages/musee.html" class="logo">
@@ -23,9 +25,9 @@
             <div class="Title1">Au musée</div>
             <div class="Title2">des inventions givrées</div>
             <div class="content">
-                Plongez dans le monde des innovations du passé et du futur au sein d'un musée et retractant les plus grandes créations de l'humanitée
+                Plongez dans le monde des innovations du passé et du futur au sein d'un musée et retractant les plus
+                grandes créations de l'humanitée
             </div>
-
             <div class="links">
                 <a href="/pages/couloir.html" class="btn">
                     Vers le couloir
@@ -46,5 +48,16 @@
             Continuer vers le couloir
         </div>
     </a>
+
+    <div class="histoire" id="histoireOverlay" role="dialog" aria-modal="true" aria-label="Histoire du musée" aria-hidden="true">
+    <div class="histoireScene">
+        <p class="bulleHistoire" id="texteHistoire">Bonjour, et bienvenue ! Je m'appelle Pingu, je suis un pingouin. Je ne viens pas de cette époque : un humain m'a ramené de 2046 avec lui. Je vais vous faire visiter ce musée. Chaque porte est une exposition. Choisissez une porte, je vous suis. Je connais déjà tout ce qu'il y a derrière, puisque dans mon époque, tout cela est de l'histoire ancienne.</p>
+        <img class="pinguinHistoire" src="/images/pinguin.png" alt="">
+    </div>
+    </div>
+
+    <script src="/js/scriptPinguin.js">
+    </script>
 </body>
+
 </html>
