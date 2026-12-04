@@ -1,4 +1,4 @@
-# To IA or not to BE — détective en terminal
+# To IA or not to BE — le détective
 
 Un détective interroge le visiteur (5 à 8 réponses) et tranche : a-t-il répondu
 lui-même (HUMAIN) ou relayé une IA (IA) ? Le verdict donne toujours P(IA) et une
@@ -35,6 +35,27 @@ après la 3e réponse, verdict. Sans API ou sans quota, la partie continue avec
 les questions préécrites : **le verdict ne dépend jamais du LLM**. `/quit` ou
 Ctrl+C après une réponse rend un verdict partiel. Chaque partie est enregistrée
 dans `games/` (non versionné), les incidents dans `games/errors.log`.
+
+## Sur le site : contrôle d'entrée du musée
+
+Depuis ce dossier, avec le même `.env` :
+
+```powershell
+python -m backend.main      # puis http://127.0.0.1:8000/pages/musee.html
+```
+
+`pages/musee.html` charge `frontend/chat.js` et `frontend/style.css` : le
+détective s'affiche par-dessus le musée (devise, questions, rafale, verdict),
+puis laisse entrer, quel que soit le verdict. L'accès est retenu pour l'onglet ;
+`musee.html?rejouer` relance le contrôle. Si le serveur ne répond pas, un bouton
+« Entrer sans contrôle » évite de bloquer le musée (cas de GitHub Pages, qui
+n'exécute pas Python). La barrière est côté navigateur : elle filtre le
+parcours, elle ne protège aucun contenu.
+
+`backend/main.py` ne sert que les fichiers du site (jamais `.env`, `games/` ni
+le code), écoute sur `127.0.0.1` seulement et chronomètre les réponses
+lui-même. Le collage et le rythme de frappe ne sont pas encore mesurés sur le
+web.
 
 ## Le moteur de décision
 
