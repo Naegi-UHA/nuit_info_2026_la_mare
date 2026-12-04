@@ -268,18 +268,39 @@
       actions(button("Recommencer", () => { store.drop(PARTIE); start(); }));
       return;
     }
-    say("Je n'arrive pas à joindre mon bureau.");
-    if (!partie && ["", "localhost", "127.0.0.1"].includes(location.hostname)) {
-      say("Double-clique sur « demarrer_demo.bat » (dossier IA or NOT BE/detective), puis réessaie.");
+    const asleep = !partie && onThisComputer();
+    if (asleep) {
+      say("Je dors encore sur cet ordinateur.");
+      say("Ouvre « LANCER-LE-MUSEE », à la racine du projet : je me réveille tout seul ici.", "detective", 120);
+    } else {
+      say("La liaison est coupée pour le moment.");
     }
     actions(button("Réessayer", retry), button("Entrer sans contrôle", enter, true));
+    if (asleep) watch(generation);
+  }
+
+  const onThisComputer = () => location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+
+  /* Tant que cet écran est affiché, on guette le démarrage du serveur. */
+  function watch(turn) {
+    setTimeout(async () => {
+      if (turn !== generation || !overlay.isConnected) return;
+      if (await moveToServer()) return;
+      if (location.port === "8000") {
+        try {
+          await api("/api/cle", undefined, "GET");
+          if (turn === generation) start();
+          return;
+        } catch (_) { /* toujours endormi */ }
+      }
+      watch(turn);
+    }, 2000);
   }
 
   /* Page ouverte autrement (Live Server, fichier) : si le serveur du détective
      tourne sur ce PC, on y va. « no-cors » : on teste seulement sa présence. */
   async function moveToServer() {
-    const local = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
-    if (!local || location.port === "8000") return false;
+    if (!onThisComputer() || location.port === "8000") return false;
     try {
       await fetch(SERVEUR + "/api/cle", { mode: "no-cors" });
     } catch (_) {
