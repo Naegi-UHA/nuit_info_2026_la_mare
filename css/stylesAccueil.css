@@ -294,15 +294,27 @@ section {
   padding: 0 10vw;
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: #ecd114 rgba(0, 0, 0, 0.3);
 }
-section::-webkit-scrollbar { display: none; }
+section::-webkit-scrollbar {
+  height: 10px;
+}
+section::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+}
+section::-webkit-scrollbar-thumb {
+  background: #ecd114;
+  border-radius: 999px;
+}
 
 .categorie {
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
+  scroll-snap-align: center;
 }
 
 .tapis {
@@ -327,14 +339,19 @@ section::-webkit-scrollbar { display: none; }
 .categorie:hover .tapis { transform: scaleY(1.1); }
 
 .topTitle {
+  box-sizing: border-box;
+  width: 100%;
   margin: 0 0 18px;
-  padding: 10px 56px;
+  padding: 8px 12px;
   background: #3d3d3d;
   border: 2px solid #ecd114;
   border-radius: 50px;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
-  white-space: nowrap;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
   transition: transform .6s cubic-bezier(.22, 1, .36, 1), box-shadow .6s ease;
 }
@@ -366,4 +383,19 @@ section::-webkit-scrollbar { display: none; }
 .categorie:hover .door img {
   transform: translateY(-6px);
   filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .65)) brightness(1.12);
+}
+
+.posts {
+    flex: 1;
+    width: min(80%, 900px);
+    margin: 2rem auto;
+    overflow-y: auto;
+}
+
+.post {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.35);
 }

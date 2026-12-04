@@ -1,5 +1,3 @@
-const DEFAULT_YEAR = "2026";
-
 function createDoors(exhibitions, container) {
   const categories = [
     ...new Set(exhibitions.map((exhibition) => exhibition.category).filter(Boolean)),
@@ -16,9 +14,8 @@ function createDoors(exhibitions, container) {
 
     const door = document.createElement("a");
     door.classList.add("door");
-    door.href = `${window.location.pathname}?${new URLSearchParams({
+    door.href = `objets.html?${new URLSearchParams({
       categorie: category,
-      date: DEFAULT_YEAR,
     })}`;
 
     const image = document.createElement("img");
@@ -39,57 +36,67 @@ function createDoors(exhibitions, container) {
 function displayPosts(exhibitions, container) {
   const params = new URLSearchParams(window.location.search);
   const category = params.get("categorie");
-  const year = params.get("date") || DEFAULT_YEAR;
-  const posts = exhibitions.filter(
-    (exhibition) =>
-      exhibition.category === category && String(exhibition.date) === year,
-  );
+  const posts = exhibitions.filter((exhibition) => exhibition.category === category);
   const fragment = document.createDocumentFragment();
 
-  container.hidden = !category;
   container.textContent = "";
   if (!category) {
+    container.textContent = "Choisis une catégorie depuis le couloir.";
     return;
   }
 
   posts.forEach((post) => {
-    const article = document.createElement("article");
-    article.classList.add("post");
+    const item = document.createElement("article");
+    item.classList.add("categorie");
 
     const title = document.createElement("h2");
+    title.classList.add("topTitle");
     title.textContent = post.title || "Sans titre";
-    article.append(title);
+    item.append(title);
 
-    const date = document.createElement("time");
-    date.dateTime = String(post.date);
-    date.textContent = String(post.date);
-    article.append(date);
+    const door = document.createElement("div");
+    door.classList.add("door");
 
-    const description = document.createElement("p");
-    description.textContent = post.desc || "";
-    article.append(description);
+    const doorImage = document.createElement("img");
+    doorImage.src = "../images/door.png";
+    doorImage.alt = `Porte vers ${post.title || "l'exposition"}`;
+    door.append(doorImage);
+    item.append(door);
 
-    if (post.img) {
-      const image = document.createElement("img");
-      image.src = post.img;
-      image.alt = post.title || "";
-      article.append(image);
-    }
+    const carpet = document.createElement("div");
+    carpet.classList.add("tapis");
+    item.append(carpet);
 
-    fragment.append(article);
+    fragment.append(item);
   });
+
+  if (posts.length === 0) {
+    container.textContent = "Aucun post pour cette catégorie.";
+    return;
+  }
 
   container.append(fragment);
 }
 
 async function loadExhibitions(categoriesContainer, postsContainer) {
-  if (!categoriesContainer || !postsContainer) {
-    throw new Error("Les conteneurs des catégories et des posts sont requis.");
+  if (!categoriesContainer && !postsContainer) {
+    throw new Error("Un conteneur de catégories ou de posts est requis.");
   }
 
-  const response = await fetch("data.json");
-  const exhibitions = await response.json();
+  const response = await fetch("../data.json");
+  if (!response.ok) {
+    throw new Error(`Impossible de charger data.json (${response.status}).`);
+  }
 
-  createDoors(exhibitions, categoriesContainer);
-  displayPosts(exhibitions, postsContainer);
+  const exhibitions = await response.json();
+  if (!Array.isArray(exhibitions)) {
+    throw new TypeError("data.json doit contenir un tableau d'expositions.");
+  }
+
+  if (categoriesContainer) {
+    createDoors(exhibitions, categoriesContainer);
+  }
+  if (postsContainer) {
+    displayPosts(exhibitions, postsContainer);
+  }
 }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Couloir - Expositions</title>
+    <title>Expositions</title>
     <link rel="stylesheet" href="../css/stylesAccueil.css">
 </head>
 <body class="couloir">
@@ -17,15 +17,12 @@
         </nav>
     </header>
 
-    <section>
-        <div class="categorie">
-            <h2 class="topTitle">
-                titre
-            </h2>
-            <a class="door" href="/pages/objets.html?categorie=titre&date=date">
-                <img src="/images/door.png" alt="porte">
-            </a>
-        </div>
+    <section id="posts" aria-label="Objets de la catégorie sélectionnée">
     </section>
+    <script src="../js/loop_create_door.js"></script>
+    <script>
+        loadExhibitions(null, document.querySelector("#posts"))
+            .catch(console.error);
+    </script>
 </body>
 </html>
