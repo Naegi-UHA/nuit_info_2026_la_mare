@@ -73,7 +73,9 @@ web.
 
 ### Démo
 
-- **Sur ce PC :** double-clic sur `demarrer_demo.bat`.
+- **Sur ce PC :** double-clic sur `LANCER-LE-MUSEE.bat` (racine du
+  projet) ou sur `demarrer_demo.bat`. La première fois, il installe ce qui manque
+  (Python 3.11 et une connexion suffisent).
 - **En ligne, avec un lien à partager :** `render.yaml` (racine du dépôt) décrit
   le service. Sur Render, crée un « Blueprint » depuis le dépôt, branche
   `chatbot_interface`, et saisis `GROQ_API_KEY` dans le tableau de bord. En ligne,
