@@ -147,7 +147,7 @@
     }
     say("Le détective ne répond pas.");
     if (!partie && ["", "localhost", "127.0.0.1"].includes(location.hostname)) {
-      say("Lance « python -m backend.main » puis ouvre http://127.0.0.1:8000/pages/musee.html (Live Server ne suffit pas).");
+      say("Double-clique sur « demarrer_demo.bat » (dossier IA or NOT BE/detective), puis clique sur Réessayer.");
     }
     actions(button("Réessayer", retry), button("Entrer sans contrôle", enter, true));
   }
@@ -225,6 +225,20 @@
     field.focus();
   }
 
+  /* Page ouverte autrement (Live Server, fichier) : si le serveur du détective
+     tourne sur ce PC, on y va. « no-cors » : on teste seulement sa présence. */
+  async function moveToServer() {
+    const local = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
+    if (!local || location.port === "8000") return false;
+    try {
+      await fetch("http://127.0.0.1:8000/api/cle", { mode: "no-cors" });
+    } catch (_) {
+      return false;
+    }
+    location.replace("http://127.0.0.1:8000/pages/musee.html" + location.search);
+    return true;
+  }
+
   async function start() {
     partie = null;
     log.replaceChildren();
@@ -235,6 +249,7 @@
       if (!response.ok) throw Object.assign(new Error("HTTP"), { status: response.status });
       if (!(await response.json()).presente) return askKey();
     } catch (error) {
+      if (await moveToServer()) return;
       return failure(error, start);
     }
     openFile();
