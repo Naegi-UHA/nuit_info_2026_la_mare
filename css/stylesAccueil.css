@@ -280,8 +280,7 @@ a {
 
 .couloir {
   --h: min(52vh, 520px);
-  background: linear-gradient(#3d3d3d, #222);
-  background-attachment: fixed;
+  background: url(../images/homeBackground.jpg) center / cover no-repeat;
 }
 
 section {
