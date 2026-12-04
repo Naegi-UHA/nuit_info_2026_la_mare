@@ -51,14 +51,14 @@
     {
         "title":"L'origine",
         "img":"img_projet/ManchotPain.png",
-        "desc":"Statue représentant le premier pingouin qui fut l'instigateur de tout ce qui va suivre. Cela s'est déroulé pendant la nuit de l'info 2026. Suite à la négligence d'un des membres du groupe La Mare, ce pingouin s'est emparé de sa tranche de pain et s'est échappé. La suite : la domination de la Terre puis la réconciliation grâce à notre cher sauveur",
+        "desc":"Statue représentant le premier pingouin qui fut l'instigateur du tout ce qui va suivre. Cela c'est déroulé pendant la nuit de l'info 2026. Suite à la négligence d'un des membres du groupe La Mare, ce pingouin s'est emparé de sa tranche de pain et s'est échappé. La suite : la domination de la Terre puis la réconciliation grâce à notre cher sauveur",
         "date":"2026",
         "category":"permanent"
     },
     {
         "title":"La Tranche",
         "img":"img_projet/Tranche.png",
-        "desc":"Le morceau de pain qui, de par son goût si exquis, a doté les pingouins de la super-intelligence",
+        "desc":"Le morceau de pain qui de part son goût si exqui a doté les pingouins de la super-intelligence",
         "date":"2026",
         "category":"permanent"
     },
@@ -72,7 +72,7 @@
     {
         "title":"Premier cercle magique",
         "img":"img_projet/sceau.png",
-        "desc":"Grâce à leur intelligence nouvellement acquise, les pingouins découvrirent comment utiliser la magie grâce aux cercles magiques.",
+        "desc":"Grâce à leur intelligence nouvellement acquise les pingouins découvrir comment utiliser la magie grâce aux cercles magiques.",
         "date":"2028",
         "category":"permanent"
     },
@@ -100,8 +100,85 @@
     {
         "title":"Cryo-PING",
         "img":"img_projet/glace.png",
-        "desc":"Machine immense qui a permis aux pingouins d'instaurer un climat glacial sur toute la planète. La température moyenne est désormais de -10 °C. C'est cette machine qui a tout changé",
+        "desc":"Machine immense qui a permis aux pingouins d'instaurer un climat glacial sur toute la planète. La température moyenne est désormais de -10°C. C'est cette machine qui a tout changé",
         "date":"2031",
+        "category":"permanent"
+    },
+    {
+        "title":"Abris",
+        "img":"img_projet/abri.png",
+        "desc":"Les humains ont dû s'adapter au froid. Ils ont construit des abris pour se protéger du froid et des pingouins. Ces abris sont équipés de générateurs de chaleur et de nourriture.",
+        "date":"2032",
+        "category":"permanent"
+    },
+    {
+        "title":"Le petit héros au trèfle",
+        "img":"img_projet/hero.png",
+        "desc":"Cette découverte est à l'origine du second souffle de l'humanité. Les pingouins ont tellement peur des trèfles à quatre feuilles qu'ils choisissent d'obéir à tout humain qui en possède un. Merci à notre sauveur d'y avoir cru.",
+        "date":"2033",
+        "category":"permanent"
+    },
+    {
+        "title":"Evolution",
+        "img":"img_projet/gen.png",
+        "desc":"Cette immense machine est un générateur de trèfles à 4 feuilles. Elle a été imaginée par les pingouins pour les Hommes à leur demande. Le pouvoir du trèfle sur les pingouins est énorme, cette machine en est la démonstration.",
+        "date":"2034",
+        "category":"permanent"
+    },
+    {
+        "title":"Chance",
+        "img":"img_projet/partition.png",
+        "desc":"En 2035, on a compris que ce qui effrayait en réalité les pingouins c'était LA CHANCE. La chance est à l'origine de tout mais surtout du pouvoir de l'Homme sur le monde. C'est la seule choses qui la différencié des autres êtres vivants. La vraie force de l'Homme.",
+        "date":"2035",
+        "category":"permanent"
+    },
+    {
+        "title":"La Chance : une force incontrôlable et décisive pour l'Humanité",
+        "img":"img_projet/chance.png",
+        "desc":"Cet article vient concrétiser toutes les idées développées précédemment sur la chance et son impact sur l'Humanité.",
+        "date":"2036",
+        "category":"permanent"
+    },
+    {
+        "title":"Peinture à l'honneur du premier mage humain",
+        "img":"img_projet/magie.png",
+        "desc":"L'Homme a enfin appris à maitriser la magie.",
+        "date":"2037",
+        "category":"permanent"
+    },
+    {
+        "title":"La Téléportation dans l'espace",
+        "img":"img_projet/teleportation.png",
+        "desc":"Enfin ! l'Homme a réellement compris la magie. Il est désormais capable de réaliser de lui-même la prouesse qu'est la téléportation.",
+        "date":"2040",
+        "category":"permanent"
+    },
+    {
+        "title":"Révolte",
+        "img":"img_projet/revolte.png",
+        "desc":"Les pingouins en ont marre de se faire battre par les Hommes. Ils décident de se révolter et de reprendre le contrôle de la planète. Mais l'Homme est désormais trop puissant pour eux.",
+        "date":"2042",
+        "category":"permanent"
+    },
+    {
+        "title":"Révolte 2",
+        "img":"img_projet/cause.png",
+        "desc":"Certains Hommes se rallient à leur cause. Une espèce aussi intelligente ne devrait pas être réduite à l'esclavage. Mais est-ce trop tard ? ",
+        "date":"2043",
+        "category":"permanent"
+    },
+    {
+        "title":"TPS_MCN",
+        "img":"img_projet/TPS_MTN.png",
+        "desc":"Machine à voyager dans le temps. Elle a été inventée par l'Homme pour contrer les pingouins. Mais elle a été utilisée pour changer le destin de l'Humanité.",
+        "date":"2045",
+        "category":"permanent"
+    },
+    {
+        "title":"Le temps n'est plus maître",
+        "img":"img_projet/passe.png",
+        "desc":"Test réussi de la première machine à voyager dans le temps. L'Homme a réussi à changer le destin. Jusqu'où ira-t'il ? ",
+        "date":"2046",
         "category":"permanent"
     }
 ]
