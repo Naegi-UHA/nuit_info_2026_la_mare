@@ -1,63 +1,49 @@
 [
     {
-    "title":"Pinguoin geant en sculputre de glace",
-    "img":"Statue.png",
-    "desc":"MAgnifique realisation de la l'artiste Jean Brulebois dont le travail a du etre refait du a la sculture qui a fondu",
-    "date":"2027",
-    "category":"permanent"
-    },
-    {
     "title":"Ancienne clée usb de 42 TO de l'ere précédante",
-    "img":"",
+    "img":"Clegouine.jpg",
     "desc":"Vestige de l'ancienne technologie ou l'on ne pouvais seulement stocker 42 TO de données sur une clée usb",
     "date":"2027",
     "category":"Technologie_du_passé"
     },
     {
-    "title":"Voiture pinguoin",
-    "img":"",
+    "title":"Voiture pinguouin",
+    "img":"pinguoumobile.png",
     "desc":"Technologie de pointe d'une ère révolue ou l'on devait de déplacer sans téléportation.",
     "date":"2030",
     "category":"Technologie_du_passé"
     },
     {
     "title":"Hologramme de Pinguoin",
-    "img":"",
+    "img":"hologuouine.png",
     "desc":"Volonté commerciale ayant lamentablement échoué pour faire ",
     "date":"2031",
     "category":"Technologie_du_passé"
     },
     {
     "title":"Ordinateur quantique de 2030",
-    "img":"",
+    "img":"quantguouine.png",
     "desc":"Ordinnateur technologiquement dépassé apr la fantatstique tecnologie Pingouine3000",
     "date":"",
     "category":"Technologie_du_passé"
     },
     {
     "title":"instrument de musique du inconnue",
-    "img":"",
+    "img":"fluttguouine.png",
     "desc":"Possible utilisation pour de la création de son suposément harmonieux mais qui est en réalité un instrument de torture pour les oreilles",
     "date":"2029",
     "category":"Technologie_du_passé"
     },
     {
-    "title":"Old boite de mouchoir en papier",
-    "img":"",
-    "desc":"Servait dans un temps ancien ou les maladies becqual était existait encore",
-    "date":"2028",
-    "category":"Technologie_du_passé"
-    },
-    {
     "title":"Stylo ayant appartenu à un pinguinologue de renom mais desormais inconnue",
-    "img":"",
+    "img":"stylo.jpg",
     "desc":"Méthode historique pour des idées et les partager aux autres",
     "date":"",
     "category":"Technologie_du_passé"
     },
     {
     "title":"Gourde pinguino ",
-    "img":"",
+    "img":"gourduine.png",
     "desc":" dans un monde difficle a croire ou l'on avait pas encore inventai la téléportation, il fallait se déplacer avec des gourdes pour boire de l'eau",
     "date":"2",
     "category":"Technologie_du_passé"
