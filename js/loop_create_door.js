@@ -36,6 +36,11 @@ function createDoors(exhibitions, container) {
 function displayPosts(exhibitions, container) {
   const params = new URLSearchParams(window.location.search);
   const category = params.get("categorie");
+  const template = container.querySelector(".categorie");
+  if (!template) {
+    throw new Error("Un modèle de projet est requis dans le conteneur.");
+  }
+
   const posts = exhibitions
     .map((post, index) => ({ post, index }))
     .filter(({ post }) => post.category === category)
@@ -51,44 +56,25 @@ function displayPosts(exhibitions, container) {
     return;
   }
 
-  posts.forEach(({ post, index }) => {
-    const item = document.createElement("article");
-    item.classList.add("categorie");
+  posts.forEach(({ post }) => {
+    const item = template.cloneNode(true);
+    item.hidden = false;
+    item.dataset.texte = post.desc || "";
 
-    const link = document.createElement("a");
-    link.classList.add("exhibition-link");
-    link.href = `exposition.html?id=${index}`;
-    link.setAttribute("aria-label", `Découvrir ${post.title || "l'exposition"}`);
+    const title = item.querySelector(".titleProjet h2");
+    title.textContent = post.title || "Sans titre";
 
-    const imagePart = document.createElement("div");
-    imagePart.classList.add("imagePart");
-
-    const background = document.createElement("div");
-    background.classList.add("backroundRond");
-
-    const tableau = document.createElement("img");
-    tableau.classList.add("tableau");
-    tableau.src = "../images/tableau.png";
-    tableau.alt = "";
-
-    imagePart.append(background, tableau);
+    const image = item.querySelector(".objet");
     if (post.img) {
-      const image = document.createElement("img");
-      image.classList.add("objet");
       image.src = post.img;
       image.alt = post.title || "Image de l'exposition";
-      imagePart.append(image);
+      image.hidden = false;
+    } else {
+      image.removeAttribute("src");
+      image.alt = "";
+      image.hidden = true;
     }
-    link.append(imagePart);
 
-    const titleWrapper = document.createElement("div");
-    titleWrapper.classList.add("titleProjet");
-
-    const title = document.createElement("h2");
-    title.textContent = post.title || "Sans titre";
-    titleWrapper.append(title);
-
-    item.append(link, titleWrapper);
     fragment.append(item);
   });
 

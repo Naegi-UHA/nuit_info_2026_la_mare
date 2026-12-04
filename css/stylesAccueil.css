@@ -444,16 +444,6 @@ section::-webkit-scrollbar-thumb {
   aspect-ratio: 1;
 }
 
-.exhibition-link {
-  display: block;
-  width: 100%;
-}
-
-.exhibition-link:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 6px;
-}
-
 .backroundRond {
   position: absolute;
   inset: 0;

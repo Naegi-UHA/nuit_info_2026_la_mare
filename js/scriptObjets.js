@@ -1,5 +1,6 @@
 const overlay = document.getElementById("histoireOverlay");
 const bulle = document.getElementById("texteHistoire");
+const objets = document.querySelector(".objets");
 const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let timer = null;
 let depart = null;
@@ -35,16 +36,23 @@ function fermer() {
   derniereCible?.focus();
 }
 
-document.querySelectorAll(".objets .categorie").forEach((cat) => {
-  const lancer = () => {
-    derniereCible = cat;
-    const titre = cat.querySelector("h2")?.textContent ?? "";
-    ouvrir(cat.dataset.texte || `${titre} : description à venir.`);
-  };
-  cat.addEventListener("click", lancer);
-  cat.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); lancer(); }
-  });
+function lancer(cat) {
+  derniereCible = cat;
+  const titre = cat.querySelector(".titleProjet h2")?.textContent ?? "";
+  ouvrir(cat.dataset.texte || `${titre} : description à venir.`);
+}
+
+objets.addEventListener("click", (event) => {
+  const cat = event.target.closest(".categorie");
+  if (cat) lancer(cat);
+});
+
+objets.addEventListener("keydown", (event) => {
+  const cat = event.target.closest(".categorie");
+  if (!cat || (event.key !== "Enter" && event.key !== " ")) return;
+
+  event.preventDefault();
+  lancer(cat);
 });
 
 overlay.addEventListener("click", fermer);
