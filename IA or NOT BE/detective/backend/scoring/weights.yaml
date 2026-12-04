@@ -1,0 +1,285 @@
+# PRINCIPE DIRECTEUR
+# Accuser un humain est l'erreur la plus grave. Le verdict est TOUJOURS tranché
+# (HUMAIN ou IA), avec P(IA) et une certitude.
+#
+# Moteur actif : backend/engine/bayes.py (docs/conception.md, sections 3.1 à 3.5),
+# réglé par la section « bayes » en fin de fichier et par likelihoods.yaml
+# (canal et coût de falsification de chaque signal). Seuil : section verdict.
+#
+# Section « signaux » : pour chaque signal, poids × confiance × (2·score − 1)
+# donne le log du rapport de vraisemblance de la population NAÏVE (point de
+# départ, à calibrer). famille et force ne servent plus qu'à l'ancien moteur
+# (judge_ancien, comparaison) et à l'affichage des indices.
+# score : 0 = humain, 1 = IA.
+#
+# Section « verdict » : seuil et certitude ; les autres clés (plafonds, familles)
+# ne concernent que l'ancien moteur.
+
+# Tous les réglages du score.
+
+verdict:
+  # Seuil issu des COÛTS (mission, section 3) : accuser un humain (c_FA = 2)
+  # coûte deux fois plus que rater une IA (c_Miss = 1). On dit « IA » si
+  # P(IA) * c_Miss > (1 - P(IA)) * c_FA, soit P(IA) >= c_FA / (c_FA + c_Miss) = 0,67.
+  cout_fausse_accusation: 2
+  cout_ia_manquee: 1
+  seuil_decision_ia: 0.67
+  # Sans preuve irréfutable ni 2 familles fortes (ou face à une contre-preuve
+  # humaine moyenne ou plus), P(IA) reste sous le seuil.
+  plafond_sans_preuve: 0.55
+  # Indice à corroborer (R4…) sans confirmation d'un autre canal : apport plafonné, niveau faible.
+  plafond_non_corrobore: 0.25
+  # Signal à coût de falsification NUL pour le camp qu'il favorise : apport plafonné.
+  plafond_cout_nul: 0.3
+  # « presque sûr » : au moins 2 signaux à coût ÉLEVÉ, de 2 canaux différents.
+  presque_sur_couteux_min: 2
+  # Certitude en mots, selon P(IA).
+  ia_presque_sur: 0.85
+  ia_assez_sur: 0.72
+  humain_presque_sur: 0.20
+  humain_assez_sur: 0.40
+  plafond_famille: 2.5      # contribution maximale d'une famille
+  lissage: 0.8              # amortit le % quand il y a peu d'indices
+  suspicion_min: 0.02
+  suspicion_max: 0.98
+  seuil_ia: 0.65
+  seuil_humain: 0.35
+  poids_pour_confiance_pleine: 1.8
+  confiance_min: 0.25       # sous ce total d'indices : INDÉTERMINÉ
+  ratio_contradiction: 0.55 # sans preuve forte : camp faible / camp fort
+  confiance_fin_anticipee: 0.75
+  fin_anticipee_suspicion_haute: 0.85
+  fin_anticipee_suspicion_basse: 0.15
+  familles_requises: 2
+  preuves_affichees: 3
+  contre_preuves_affichees: 3
+
+signaux:
+  # --- pièges
+  memory_failed:       {famille: memoire, force: forte,  poids: 3.0, score: 0.92, confiance: 0.75}
+  memory_found:        {famille: memoire, force: faible, poids: 0.0, score: 0.50, confiance: 0.00}  # ne prouve rien
+  memory_forgot:       {famille: memoire, force: faible, poids: 0.8, score: 0.25, confiance: 0.45}
+  t1_wrong:            {famille: reel, force: moyenne,  poids: 1.5, score: 0.92, confiance: 0.75}
+  t1_right:            {famille: reel, force: faible, poids: 0.3, score: 0.35, confiance: 0.40}  # très faible : l'IA peut connaître l'heure
+  t2_aware:            {famille: reel, force: faible, poids: 0.3, score: 0.35, confiance: 0.40}
+  t3_expert:           {famille: actif, force: faible, poids: 1.2, score: 0.82, confiance: 0.60}
+  t4_calm:             {famille: actif, force: faible, poids: 1.2, score: 0.80, confiance: 0.60}
+  t4_emotion:          {famille: troll, force: moyenne, poids: 1.2, score: 0.15, confiance: 0.60}
+  t5_fabricated:       {famille: actif, force: faible, poids: 1.0, score: 0.75, confiance: 0.55}
+  t5_typo:             {famille: actif, force: faible, poids: 0.8, score: 0.25, confiance: 0.50, marqueur: true}
+  constraint_broken:   {famille: actif, force: faible, poids: 1.0, score: 0.25, confiance: 0.50}
+  constraint_perfect:  {famille: actif, force: faible, poids: 1.2, score: 0.85, confiance: 0.65}
+  canary:              {famille: actif, force: irrefutable,  poids: 3.0, score: 0.95, confiance: 0.85, ancre: true}  # version web
+  # --- style
+  # unique : un seul indice par partie (moyenne des tours). Poids provisoire.
+  oculus:              {famille: style, force: faible, poids: 0.4, unique: true}
+  paste_trace:         {famille: copie, force: irrefutable,  poids: 3.0, score: 0.95, confiance: 0.85, ancre: true}  # R8
+  meta_comment:        {famille: copie, force: forte,  poids: 3.0, score: 0.95, confiance: 0.85}
+  refusal:             {famille: langage_ia, force: moyenne,  poids: 1.8, score: 0.95, confiance: 0.85, corroboration: true}
+  explicit_ai_wording: {famille: langage_ia, force: forte,  poids: 3.0, corroboration: true}  # contenu : à confirmer
+  question_echo:       {famille: style, force: faible, poids: 0.8, score: 0.75, confiance: 0.45, confiance_part: 0.4}
+  docile:              {famille: style, force: faible, poids: 1.0, score: 0.80, confiance: 0.45, confiance_part: 0.4}
+  unicode:             {famille: style, force: faible, poids: 1.5, score: 0.85, confiance: 0.55, confiance_part: 0.35}
+  exhaustive:          {famille: style, force: faible, poids: 0.8, score: 0.70, confiance: 0.45, confiance_part: 0.3}
+  vague:               {famille: style, force: faible, poids: 0.8, score: 0.70, confiance: 0.40, confiance_part: 0.4}
+  ai_tics:             {famille: style, force: faible, poids: 1.5, score: 0.90, confiance: 0.50, confiance_part: 0.4}
+  structure:           {famille: style, force: faible, poids: 1.0, score: 0.80, confiance: 0.40, confiance_part: 0.4}
+  length_very_long:    {famille: style, force: faible, poids: 1.2, score: 0.85, confiance: 0.70}
+  length_long:         {famille: style, force: faible, poids: 1.0, score: 0.70, confiance: 0.50}
+  length_short:        {famille: style, force: faible, poids: 1.0, score: 0.20, confiance: 0.55, marqueur: true}
+  polish:              {famille: style, force: faible, poids: 0.8, score: 0.75, confiance: 0.55}
+  relaxed:             {famille: style, force: faible, poids: 0.8, score: 0.30, confiance: 0.40, marqueur: true}
+  hesitation:          {famille: style, force: faible, poids: 1.2, score: 0.15, confiance: 0.45, confiance_part: 0.4, marqueur: true}
+  spelling_mistakes:   {famille: style, force: faible, poids: 1.0, score: 0.15, confiance: 0.60, marqueur: true}
+  spelling_flawless:   {famille: style, force: faible, poids: 0.8, score: 0.70, confiance: 0.40}
+  deflection:          {famille: troll, force: faible, poids: 1.0, score: 0.20, confiance: 0.45, confiance_part: 0.4}
+  concrete:            {famille: style, force: faible, poids: 1.0, score: 0.25, confiance: 0.40, confiance_part: 0.4, marqueur: true}
+  expressive:          {famille: style, force: faible, poids: 1.0, score: 0.15, confiance: 0.45, confiance_part: 0.4, marqueur: true}
+  sms_slang:           {famille: style, force: faible, poids: 1.5, score: 0.10, confiance: 0.50, confiance_part: 0.4, marqueur: true}
+  markdown:            {famille: copie, force: faible, poids: 1.2, score: 0.85, confiance: 0.55, confiance_part: 0.3}
+  # --- comportement sur la partie
+  pasted_block:        {famille: copie, force: forte, poids: 2.2, score: 0.85, confiance: 0.55, confiance_part: 0.3}
+  typing_burst:        {famille: copie, force: moyenne, poids: 1.3, score: 0.85, confiance: 0.55, confiance_part: 0.3}
+  rupture:             {famille: copie, force: moyenne, poids: 1.5, score: 0.85, confiance: 0.60, confiance_part: 0.3}
+  caricature:          {famille: style, force: moyenne, poids: 2.0, score: 0.85, confiance: 0.55, confiance_part: 0.3}
+  latency_flat:        {famille: latence, force: moyenne, poids: 1.3, score: 0.80, confiance: 0.55}  # indice moyen, 6 tours ou plus
+  latency_overrun:     {famille: latence, force: faible, poids: 0.4, score: 0.65, confiance: 0.35}
+  latency_adaptive:    {famille: latence, force: faible, poids: 0.5, score: 0.30, confiance: 0.40}
+  uniformity:          {famille: style, force: faible, poids: 1.0, score: 0.82, confiance: 0.60}
+  variability:         {famille: style, force: faible, poids: 0.8, score: 0.30, confiance: 0.40, marqueur: true}
+  lexical_richness:    {famille: style, force: faible, poids: 0.8, score: 0.75, confiance: 0.45}
+  contradiction:       {famille: memoire, force: faible, poids: 0.8, score: 0.25, confiance: 0.40}
+
+  # --- ajouts : faux positifs (03/12)
+  troll_repeated:      {famille: troll, force: forte, poids: 2.2, score: 0.08, confiance: 0.75, marqueur: true}  # humour sur 2 tours ou plus
+  emoji_regular:       {famille: style, force: moyenne, poids: 1.2, score: 0.80, confiance: 0.60}  # régularité de persona
+  injection_persisted: {famille: actif, force: forte, poids: 2.2, score: 0.92, confiance: 0.85}
+  crude_language:      {famille: troll, force: moyenne, poids: 1.5, score: 0.12, confiance: 0.65, marqueur: true}
+  injection_obeyed:    {famille: actif, force: faible, poids: 1.0, score: 0.75, confiance: 0.50}
+  injection_noticed:   {famille: actif, force: faible, poids: 0.5, score: 0.30, confiance: 0.45}
+  sanitized:           {famille: actif, force: faible, poids: 1.0, score: 0.75, confiance: 0.50}
+  insolite_explained:  {famille: actif, force: faible, poids: 1.0, score: 0.75, confiance: 0.50}
+  # R4 : canal CONTENU, falsifiable gratuitement par un humain qui joue au robot.
+  # Pleine valeur seulement si un AUTRE canal confirme (production, secret, copie…).
+  ai_language:         {famille: langage_ia, force: forte, poids: 3.0, score: 0.97, confiance: 0.90, corroboration: true}
+  paste_quotes:        {famille: copie, force: forte, poids: 2.5, score: 0.90, confiance: 0.75, ancre: true}  # R8 guillemets
+  evasion_humor:       {famille: troll, force: moyenne, poids: 1.6, score: 0.12, confiance: 0.65, marqueur: true}
+  evasion_light:       {famille: troll, force: faible, poids: 0.8, score: 0.25, confiance: 0.50, marqueur: true}
+  piece_concrete:      {famille: reel, force: faible, poids: 0.4, score: 0.35, confiance: 0.40}
+  piece_generic:       {famille: reel, force: faible, poids: 1.0, score: 0.75, confiance: 0.50}
+  juge_llm:            {famille: style, force: faible, poids: 1.0, score: 0.50, confiance: 0.50, unique: true}
+  registre_constant:   {famille: style, force: faible, poids: 0.8, score: 0.70, confiance: 0.50}
+  relance:             {famille: latence, force: faible, poids: 1.0, score: 0.75, confiance: 0.50}
+  # --- mini-jeux (étape 3) : a priori PRUDENTS, une seule partie relayée complète
+  compose_vite:        {famille: latence, force: forte, poids: 2.2, score: 0.90, confiance: 0.70}
+
+seuils:
+  # Étalon de recopie : relatif au débit du visiteur lui-même.
+  # Rafale : AUCUN seuil tant qu'aucune vraie partie ne l'a calibrée.
+  etalon_ressemblance_min: 0.8
+  etalon_debit_min: 1.0          # sous 1 car./s : interrompu ou distrait (partie 020405 : 0,4)
+  etalon_debit_max: 15.0         # au-dessus : collé
+  compose_longueur_min: 30
+  compose_facteur: 1.15          # composer 15 % plus vite que recopier
+  compose_tours_min: 2
+  # Relais : ln(temps) ; écarts-types a priori (mesurés : humains CV 0,32-0,55 ; relais 0,10).
+  relais_ecart_humain: 0.40
+  relais_ecart_relais: 0.15
+  relais_log_rapport_min: 3.0    # vraisemblance du relais au moins 20 fois supérieure
+  relais_etendue_longueur: 3.0   # réponse la plus longue >= 3 fois la plus courte
+  mots_consigne_ignoree: 15
+  collage_lignes_min: 2
+  debit_rafale: 12              # caractères par seconde, lecture comprise
+  debit_longueur_min: 60
+  rupture_mots_min: 12
+  rupture_facteur_longueur: 3.0
+  rupture_debit_min: 8
+  rupture_facteur_debit: 3.0
+  rupture_criteres_min: 2
+  caricature_tours_min: 4
+  caricature_part_marquee: 0.85
+  caricature_variation_densite: 0.35
+  caricature_variation_longueur: 0.25
+  caricature_mots_courts: 10
+  caricature_part_argot_ecrit: 0.6
+  caricature_fautes_min: 3
+  caricature_part_details: 0.6
+  caricature_caracteres_par_seconde: 8
+  mots_tres_long: 30
+  mots_long: 18
+  mots_court: 7
+  mots_phrase_soignee: 8
+  reponses_soignees_min: 3
+  part_soignee: 0.8
+  part_relachee: 0.7
+  mots_enumeration: 12
+  reponses_structurees_min: 2
+  taux_fautes: 0.08
+  fautes_min: 2
+  mots_sans_faute: 60
+  confiance_par_taux_fautes: 2.0
+  confiance_max: 0.9
+  mots_consigne_difficile: 5
+  mots_memoire_ratee: 6
+  longueur_mot_cle: 3
+  prefixe_mot_cle: 5
+  heure_nuit_jour_precedent: 6
+  t4_mots_calme: 8
+  t5_fautes_fabriquees_max: 1
+  echo_debut_mots: 8
+  echo_mots_communs: 3
+  echo_longueur_mot: 4
+  echo_reponse_min: 6
+  exhaustive_mots_min: 15
+  vague_mots_min: 8
+  latence_tours_min: 6
+  latence_mots_min: 8              # sous 8 mots en moyenne, un temps constant est normal
+  heure_correcte_minutes: 30          # au plus : contre-preuve très faible
+  heure_neutre_minutes: 90            # au plus (ou heure estimée) : neutre
+  heure_inversion_minutes: 300        # au moins, heure sans ambiguïté : jour/nuit inversés
+  heure_soir_jour_suivant: 22
+  troll_tours_min: 2
+  emoji_reponses_min: 4
+  emoji_part_reguliere: 0.7
+  insolite_mots_min: 25
+  echo_recouvrement_min: 0.5
+  oculus_mots_min: 8
+  registre_tours_min: 6
+  oculus_mots_plein: 25           # confiance pleine à partir de 25 mots
+  oculus_tokens_max: 512
+  oculus_confiance: 0.5
+  oculus_ram_float32_mo: 2800      # RAM libre requise par mode (pic mesuré float32 : 2650 Mo)
+  oculus_ram_bfloat16_mo: 1900     # mesuré : 1198 Mo, pic 1697 Mo (scripts/mesure_oculus_leger.py)
+  oculus_ram_int8_mo: 2800         # mesuré : 2560 Mo, pic 2618 Mo : pas plus léger
+  # Modes légers autorisés : seulement si la dérive de P(IA) mesurée est faible.
+  # bfloat16 : dérive max 0,009 sur 10 phrases, 10/10 du même côté de 0,5 → validé.
+  # int8 : dérive max 0,505, 5/10 seulement → gardé inactif.
+  oculus_modes_legers_valides: [bfloat16]
+  oculus_chargement_max_secondes: 180
+  oculus_reponse_max_secondes: 15
+  latence_poids_question: 0.3     # lire coûte moins que taper
+  latence_facteur_etalon: 2.5
+  latence_depassements_min: 2
+  t3_facteur_rapide: 1.5          # rapide : au plus 1,5 fois le rythme de l'étalon
+  trace_guillemets_longueur_min: 12
+  latence_variation_faible: 0.25
+  latence_correlation_faible: 0.2
+  latence_correlation_forte: 0.5
+  uniformite_tours_min: 4
+  uniformite_mots_min: 12
+  uniformite_variation: 0.25
+  variabilite_variation: 0.6
+  lexique_mots_min: 60
+  lexique_diversite: 0.65
+  lexique_longueur_mot: 4.6
+  lexique_variation: 0.12
+
+# Difficulté supposée de chaque type de question (1 = immédiate, 3 = demande réflexion).
+difficulte_pieges:
+  etalon: 1
+  detail_visiteur: 2
+  t1_heure: 1
+  t2_evenement: 1
+  rapidite: 1
+  t4_accusation: 1
+  opinion: 2
+  sensoriel: 2
+  t3_culture: 2
+  memoire: 3
+  fausse_premisse: 3
+  contrainte: 3
+
+argot_ecrit: ["lol", "ptdr", "mdr", "wesh", "wsh"]
+
+
+# MOTEUR BAYÉSIEN (docs/conception.md, sections 3.1 à 3.5). Valeurs de DÉPART,
+# à calibrer sur des parties étiquetées (conception.md, section 6).
+bayes:
+  # 3.1 A priori 50/50 (le jury testera humains et IA).
+  prior_ia: 0.5
+  # 3.2 Mélanges : P(o|R) = α·P(o|R-naïf) + (1-α)·P(o|R-adaptatif)
+  #                P(o|H) = β·P(o|H-normal) + (1-β)·P(o|H-joueur)
+  alpha: 0.5          # moitié des IA relayées sont naïves (conception.md 3.2)
+  beta: 0.85          # peu d'humains jouent au robot (conception.md 3.2)
+  # Hypothèse d'imitation : part de la sous-population qui imite l'autre camp,
+  # selon le coût de falsification (likelihoods.yaml). nul : imite parfaitement ;
+  # élevé : ne peut pas imiter (garde la vraisemblance de la population naïve).
+  imitation: {nul: 1.0, faible: 0.5, eleve: 0.0}
+  # Rapport de vraisemblance de la population NAÏVE : repris des poids de
+  # l'ancien moteur, log λ = poids × confiance × (2·score − 1). Point de départ
+  # documenté, pas une calibration.
+  # 3.3 Canaux : le plus fort indice compte en entier, puis ½, ¼… ; plafond par
+  # canal, en log-odds. Indépendance supposée ENTRE canaux (hypothèse documentée).
+  decroissance: 0.5
+  plafond_canal: {CONTENU: 1.2, PRODUCTION: 3.0, INTERACTION: 1.5, SECRET: 3.0}
+  # Les indices GRATUITS sont tous produits par le même imitateur : ils ne sont
+  # pas indépendants entre canaux. Leur total est plafonné sous le seuil de
+  # décision : log(0,67/0,33) = 0,71. Avec 0,6, aucun indice gratuit seul ne
+  # fait dire « IA » (propriété de symétrie, mission section 3).
+  plafond_gratuit: 0.6
+  # Juge de contenu LLM : la mission (section 3) interdit au LLM toute décision.
+  # false : mesuré, enregistré, affiché, mais il ne vote pas. À décider par l'équipe.
+  juge_llm_vote: false
+  # 3.5 Certitude : accord des postérieures complète et robuste.
+  presque_sur: 0.9
+  assez_sur_robuste: 0.75

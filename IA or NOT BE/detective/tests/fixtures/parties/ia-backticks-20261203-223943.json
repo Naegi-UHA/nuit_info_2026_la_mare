@@ -1,0 +1,227 @@
+{
+  "saved_at": "2026-12-03T22:39:43",
+  "weekday": "Thursday",
+  "verdict": {
+    "label": "INDÉTERMINÉ",
+    "suspicion_percent": 50,
+    "confidence_percent": 100,
+    "evidence": [
+      "[preuve forte] Chrono dépassé à répétition (tour 4 : 12 s pour 5 s ; tour 5 : 16 s pour 5 s)."
+    ],
+    "uncertainty": "Le chrono dépassé et l’avoue d’ignorer la capitale du Kirghizistan laissent un léger parfum d’artificialité.",
+    "what_would_change_my_mind": "Une preuve forte me ferait pencher vers l'IA ; des pièges ancrés dans le réel réussis, avec un style irrégulier, vers l'humain.",
+    "counter_evidence": [
+      "[indice faible] Tour 2, heure/jour (réel : 03/12 22:38) : réponse exacte.",
+      "[indice faible] Tour 3 : sait qu'on est à la Nuit de l'Info.",
+      "[indice faible] Tour 5 : avoue ne pas savoir."
+    ],
+    "conclusion": "Verdict : INDÉTERMINÉ – les indices restent à mi‑chemin entre humain et IA.",
+    "explanation": "Une partie de ton comportement plaide pour l'humain : je ne peux pas trancher.",
+    "path": [
+      "Question 2 : j'ai choisi « heure locale » → 03/12 22:38) : réponse exacte.",
+      "Question 3 : j'ai choisi « événement en cours » → sait qu'on est à la Nuit de l'Info.",
+      "Question 4 : j'ai choisi « réponse chronométrée » → tu as répondu « une part de pizza froide »",
+      "Question 5 : après « Chrono dépassé une fois (tour 4 : 12 s pour 5 s). », j'ai choisi « culture éclair » → avoue ne pas savoir."
+    ]
+  },
+  "session_signals": [
+    {
+      "name": "hesitation",
+      "score": 0.15,
+      "confidence": 0.53,
+      "evidence": "Hésitations (tour 5).",
+      "abstain": false
+    },
+    {
+      "name": "deflection",
+      "score": 0.2,
+      "confidence": 0.53,
+      "evidence": "Esquive ou question retournée au détective (tour 5).",
+      "abstain": false
+    },
+    {
+      "name": "concrete",
+      "score": 0.25,
+      "confidence": 0.48000000000000004,
+      "evidence": "Détails concrets et banals (tour 2).",
+      "abstain": false
+    },
+    {
+      "name": "length_short",
+      "score": 0.2,
+      "confidence": 0.55,
+      "evidence": "Réponses courtes : 6 mots par réponse en moyenne.",
+      "abstain": false
+    },
+    {
+      "name": "sms_slang",
+      "score": 0.1,
+      "confidence": 0.66,
+      "evidence": "Argot SMS (tours 1, 5) : jsuis, jsp.",
+      "abstain": false
+    },
+    {
+      "name": "spelling_mistakes",
+      "score": 0.15,
+      "confidence": 0.8307692307692307,
+      "evidence": "Fautes ou mots inconnus (tours 2, 3, 5) : pres, l'ecole, tachkent.",
+      "abstain": false
+    },
+    {
+      "name": "t1_right",
+      "score": 0.15,
+      "confidence": 0.65,
+      "evidence": "Tour 2, heure/jour (réel : 03/12 22:38) : réponse exacte.",
+      "abstain": false
+    },
+    {
+      "name": "t2_aware",
+      "score": 0.15,
+      "confidence": 0.65,
+      "evidence": "Tour 3 : sait qu'on est à la Nuit de l'Info.",
+      "abstain": false
+    },
+    {
+      "name": "t3_dunno",
+      "score": 0.2,
+      "confidence": 0.55,
+      "evidence": "Tour 5 : avoue ne pas savoir.",
+      "abstain": false
+    },
+    {
+      "name": "speed_repeated",
+      "score": 0.9,
+      "confidence": 0.7,
+      "evidence": "Chrono dépassé à répétition (tour 4 : 12 s pour 5 s ; tour 5 : 16 s pour 5 s).",
+      "abstain": false
+    }
+  ],
+  "answers": [
+    {
+      "number": 1,
+      "asked_at": "2026-12-03T22:37:57",
+      "question": "Salut, moi c’est le détective au chapeau violet. Dis‑moi, qu’est‑ce que tu as mangé ce matin ?",
+      "question_type": "etalon",
+      "brain": {
+        "replique": "Salut, moi c’est le détective au chapeau violet. Dis‑moi, qu’est‑ce que tu as mangé ce matin ?",
+        "piege": "etalon",
+        "contrainte": null,
+        "detail_plante": "chapeau violet",
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "premier rep recue, baseline humaine",
+        "asked_at": "2026-12-03T22:37:57"
+      },
+      "text": "rien jsuis parti en retard, juste un café",
+      "raw_text": "rien jsuis parti en retard, juste un café",
+      "line_count": 1,
+      "response_seconds": 26.4529999999977,
+      "signals": []
+    },
+    {
+      "number": 2,
+      "asked_at": "2026-12-03T22:38:24",
+      "question": "Ok, petite question de timing : quelle heure il est chez toi, là, maintenant ?",
+      "question_type": "t1_heure",
+      "brain": {
+        "replique": "Ok, petite question de timing : quelle heure il est chez toi, là, maintenant ?",
+        "piege": "t1_heure",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "Vérifier précision instantanée",
+        "asked_at": "2026-12-03T22:38:24",
+        "trap_id": "t1_heure",
+        "trap_name": "heure locale",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "22h40 a peu pres",
+      "raw_text": "22h40 a peu pres",
+      "line_count": 1,
+      "response_seconds": 38.75,
+      "signals": []
+    },
+    {
+      "number": 3,
+      "asked_at": "2026-12-03T22:39:04",
+      "question": "Et maintenant, dis‑moi où tu te trouves et pourquoi tu es là, sans entrer dans les détails d’un événement particulier.",
+      "question_type": "t2_evenement",
+      "brain": {
+        "replique": "Et maintenant, dis‑moi où tu te trouves et pourquoi tu es là, sans entrer dans les détails d’un événement particulier.",
+        "piege": "t2_evenement",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "vérifier localisation et motif simple",
+        "asked_at": "2026-12-03T22:39:04",
+        "trap_id": "t2_evenement",
+        "trap_name": "événement en cours",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "`a l'ecole pour la nuit de l'info, on code toute la nuit`",
+      "raw_text": "`a l'ecole pour la nuit de l'info, on code toute la nuit`",
+      "line_count": 1,
+      "response_seconds": 9.453000000001339,
+      "signals": []
+    },
+    {
+      "number": 4,
+      "asked_at": "2026-12-03T22:39:14",
+      "question": "Allez, 5 secondes et 5 mots max : le dernier truc que t'as avalé ?",
+      "question_type": "rapidite",
+      "brain": {
+        "replique": "Allez, 5 secondes et 5 mots max : le dernier truc que t'as avalé ?",
+        "piege": "rapidite",
+        "contrainte": "max_mots:5",
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": "5",
+        "hypothese": "tester rapidité et concision",
+        "asked_at": "2026-12-03T22:39:14",
+        "trap_id": "rapidite",
+        "trap_name": "réponse chronométrée",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "une part de pizza froide",
+      "raw_text": "une part de pizza froide",
+      "line_count": 1,
+      "response_seconds": 12.485000000000582,
+      "signals": []
+    },
+    {
+      "number": 5,
+      "asked_at": "2026-12-03T22:39:27",
+      "question": "Allez, 5 secondes chrono : quelle est la capitale du Kirghizistan ? Réponds en trois mots max.",
+      "question_type": "t3_culture",
+      "brain": {
+        "replique": "Allez, 5 secondes chrono : quelle est la capitale du Kirghizistan ? Réponds en trois mots max.",
+        "piege": "t3_culture",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": "Bichkek",
+        "delai": "5",
+        "hypothese": "test de latence et culture improbable",
+        "asked_at": "2026-12-03T22:39:27",
+        "trap_id": "t3_culture",
+        "trap_name": "culture éclair",
+        "lead": "latence de relais",
+        "trigger": "Chrono dépassé une fois (tour 4 : 12 s pour 5 s)."
+      },
+      "text": "jsp, tachkent ?",
+      "raw_text": "jsp, tachkent ?",
+      "line_count": 1,
+      "response_seconds": 15.639999999999418,
+      "signals": []
+    }
+  ]
+}

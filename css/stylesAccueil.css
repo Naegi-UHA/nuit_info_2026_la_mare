@@ -399,3 +399,229 @@ section::-webkit-scrollbar-thumb {
     border-radius: 12px;
     background: rgba(0, 0, 0, 0.35);
 }
+.fixedInfo h1 {
+    font-size: 36px ;
+    position: fixed;
+    top: 100px;
+    left: 10%;
+    width: 80%;
+    margin: auto;
+}
+
+.fixedHorloge {
+    width: 70px;
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+}
+
+.objets {
+  --taille: 230px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  flex: none;
+  overflow: visible;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 60px clamp(40px, 7vw, 110px);
+  padding: 60px 8vw 40px;
+}
+
+.objets .categorie {
+  flex: none;
+  width: var(--taille);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+.imagePart {
+  position: relative;
+  width: var(--taille);
+  aspect-ratio: 1;
+}
+
+.exhibition-link {
+  display: block;
+  width: 100%;
+}
+
+.exhibition-link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 6px;
+}
+
+.backroundRond {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #2e2e2e;
+  transition: background .6s ease, transform .9s var(--ease);
+}
+
+.imagePart img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform .9s var(--ease);
+}
+
+.titleProjet h2 {
+  margin: 28px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: #fff;
+}
+
+.imagePart .tableau {
+  height: 90%;
+  width: auto;
+}
+
+.imagePart .objet {
+  left: 26%;
+  top: 16%;
+  width: 48%;
+  height: 54%;
+  transform: none;
+  object-fit: cover;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .45));
+}
+
+.objets .categorie:hover .backroundRond,
+.objets .categorie.actif .backroundRond {
+  background: #3a3a3a;
+  transform: scale(1.05);
+}
+.objets .categorie:hover .tableau {
+  transform: translate(-50%, -50%) scale(1.04);
+}
+.objets .categorie:hover .objet {
+  transform: scale(1.04);
+}
+
+.content {
+  display: none;
+  position: relative;
+  width: min(900px, calc(100vw - 260px));
+  margin: 10px auto 60px;
+  padding: 18px 26px;
+  background: #fff;
+  color: #111;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.content p { margin: 0; }
+
+.content::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -18px;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.content .guide {
+  position: absolute;
+  right: -170px;
+  bottom: -20px;
+  width: 150px;
+  pointer-events: none;
+}
+
+.content.visible {
+  display: block;
+  animation: bulle .6s var(--ease, ease);
+}
+
+@keyframes bulle {
+  from { opacity: 0; transform: translateY(20px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 700px) {
+  .content { width: 88vw; }
+  .content .guide { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+
+.scene {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 0 40px;
+  width: 80%;
+}
+
+.objets {
+  flex: none;
+  width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 60px clamp(40px, 7vw, 110px);
+  padding: 30px 8vw;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: #8a121b rgba(255, 255, 255, 0.25);
+}
+
+.objets::-webkit-scrollbar { display: block; height: 8px; }
+.objets::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.25); }
+.objets::-webkit-scrollbar-thumb {
+  background: #8a121b;
+  border-radius: 999px;
+}
+
+.objets .categorie {
+  flex: none;
+  scroll-snap-align: center;
+}
+
+.content {
+  margin: 40px auto 0;
+}
+
+.objets .categorie:first-child { margin-left: auto; }
+.objets .categorie:last-child  { margin-right: auto; }
+
+body.posts-page {
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.posts-page .scene {
+  width: 100%;
+  padding: 0;
+  align-items: stretch;
+}
+
+.posts-page .objets {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: center;
+  padding: 20px clamp(24px, 6vw, 100px) 12px;
+}

@@ -1,0 +1,9 @@
+.game_session.json
+.game_session.json.tmp
+games/
+# Secrets (déjà couvert par *.env à la racine : explicite ici par sécurité)
+.env
+# Caches de tests et de Python
+__pycache__/
+.pytest_cache/
+.hypothesis/

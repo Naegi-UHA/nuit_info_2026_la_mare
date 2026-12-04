@@ -36,7 +36,13 @@ function createDoors(exhibitions, container) {
 function displayPosts(exhibitions, container) {
   const params = new URLSearchParams(window.location.search);
   const category = params.get("categorie");
-  const posts = exhibitions.filter((exhibition) => exhibition.category === category);
+  const posts = exhibitions
+    .map((post, index) => ({ post, index }))
+    .filter(({ post }) => post.category === category)
+    .sort(
+      ({ post: first, index: firstIndex }, { post: second, index: secondIndex }) =>
+        Number(first.date) - Number(second.date) || firstIndex - secondIndex,
+    );
   const fragment = document.createDocumentFragment();
 
   container.textContent = "";
@@ -45,28 +51,44 @@ function displayPosts(exhibitions, container) {
     return;
   }
 
-  posts.forEach((post) => {
+  posts.forEach(({ post, index }) => {
     const item = document.createElement("article");
     item.classList.add("categorie");
 
+    const link = document.createElement("a");
+    link.classList.add("exhibition-link");
+    link.href = `exposition.html?id=${index}`;
+    link.setAttribute("aria-label", `Découvrir ${post.title || "l'exposition"}`);
+
+    const imagePart = document.createElement("div");
+    imagePart.classList.add("imagePart");
+
+    const background = document.createElement("div");
+    background.classList.add("backroundRond");
+
+    const tableau = document.createElement("img");
+    tableau.classList.add("tableau");
+    tableau.src = "../images/tableau.png";
+    tableau.alt = "";
+
+    imagePart.append(background, tableau);
+    if (post.img) {
+      const image = document.createElement("img");
+      image.classList.add("objet");
+      image.src = post.img;
+      image.alt = post.title || "Image de l'exposition";
+      imagePart.append(image);
+    }
+    link.append(imagePart);
+
+    const titleWrapper = document.createElement("div");
+    titleWrapper.classList.add("titleProjet");
+
     const title = document.createElement("h2");
-    title.classList.add("topTitle");
     title.textContent = post.title || "Sans titre";
-    item.append(title);
+    titleWrapper.append(title);
 
-    const door = document.createElement("div");
-    door.classList.add("door");
-
-    const doorImage = document.createElement("img");
-    doorImage.src = "../images/door.png";
-    doorImage.alt = `Porte vers ${post.title || "l'exposition"}`;
-    door.append(doorImage);
-    item.append(door);
-
-    const carpet = document.createElement("div");
-    carpet.classList.add("tapis");
-    item.append(carpet);
-
+    item.append(link, titleWrapper);
     fragment.append(item);
   });
 
@@ -78,9 +100,42 @@ function displayPosts(exhibitions, container) {
   container.append(fragment);
 }
 
-async function loadExhibitions(categoriesContainer, postsContainer) {
-  if (!categoriesContainer && !postsContainer) {
-    throw new Error("Un conteneur de catégories ou de posts est requis.");
+function displayExhibition(exhibitions, container) {
+  const id = new URLSearchParams(window.location.search).get("id");
+  const index = id === null ? -1 : Number(id);
+  const exhibition = Number.isInteger(index) ? exhibitions[index] : null;
+
+  if (!exhibition) {
+    container.textContent = "Exposition introuvable.";
+    return;
+  }
+
+  container.querySelector("#exhibition-heading").textContent =
+    `${exhibition.category} — ${exhibition.date}`;
+  container.querySelector("#exhibition-title").textContent =
+    exhibition.title || "Sans titre";
+  container.querySelector("#exhibition-description").textContent =
+    exhibition.desc || "";
+
+  const image = container.querySelector("#exhibition-image");
+  if (exhibition.img) {
+    image.src = exhibition.img;
+    image.alt = exhibition.title || "";
+    image.hidden = false;
+  } else {
+    image.hidden = true;
+  }
+
+  document.title = exhibition.title || "Exposition";
+}
+
+async function loadExhibitions(
+  categoriesContainer,
+  postsContainer,
+  exhibitionContainer,
+) {
+  if (!categoriesContainer && !postsContainer && !exhibitionContainer) {
+    throw new Error("Un conteneur d'expositions est requis.");
   }
 
   const response = await fetch("../data.json");
@@ -98,5 +153,8 @@ async function loadExhibitions(categoriesContainer, postsContainer) {
   }
   if (postsContainer) {
     displayPosts(exhibitions, postsContainer);
+  }
+  if (exhibitionContainer) {
+    displayExhibition(exhibitions, exhibitionContainer);
   }
 }
