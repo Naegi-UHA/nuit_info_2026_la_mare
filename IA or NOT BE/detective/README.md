@@ -1,4 +1,4 @@
-# To IA or not to BE — détective en terminal
+# To IA or not to BE — le détective
 
 Un détective interroge le visiteur (5 à 8 réponses) et tranche : a-t-il répondu
 lui-même (HUMAIN) ou relayé une IA (IA) ? Le verdict donne toujours P(IA) et une
@@ -35,6 +35,42 @@ après la 3e réponse, verdict. Sans API ou sans quota, la partie continue avec
 les questions préécrites : **le verdict ne dépend jamais du LLM**. `/quit` ou
 Ctrl+C après une réponse rend un verdict partiel. Chaque partie est enregistrée
 dans `games/` (non versionné), les incidents dans `games/errors.log`.
+
+## Sur le site : contrôle d'entrée du musée
+
+**Rien à installer.** Ouvre `pages/musee.html` (Live Server, GitHub Pages ou même
+depuis le disque) : le conservateur demande une clé API, et la partie commence.
+Une connexion internet suffit.
+
+- **Fournisseurs :** Groq, xAI (Grok), Google Gemini, OpenAI, Perplexity,
+  OpenRouter, Anthropic et Mistral. La forme de la clé suffit à reconnaître la
+  plupart ; sinon, un bouton par fournisseur. « Continuer sans clé » joue avec les
+  questions préécrites.
+- **Où va la clé :** elle reste dans l'onglet (`sessionStorage`) et n'est envoyée
+  qu'à son fournisseur. Rien n'est écrit sur le disque ; fermer l'onglet l'oublie.
+- **Comment :** le même moteur Python tourne dans la page (Pyodide, chargé depuis
+  jsDelivr, quelques secondes la première fois). Recharger la page recommence la
+  partie.
+
+« Passer le contrôle » (ou Échap), à confirmer, ouvre le musée à tout moment.
+Après le verdict, quel qu'il soit, le visiteur entre. `musee.html?rejouer`
+relance le contrôle. La barrière est côté navigateur : elle filtre le parcours,
+elle ne protège aucun contenu.
+
+**Après toute modification de `backend/`, `config/` ou `data/`**, regénère le
+paquet lu par le navigateur (un test le vérifie) :
+
+```powershell
+python scripts/construire_web.py
+```
+
+### Variante avec serveur local (facultative)
+
+`python -m backend.main` (ou `demarrer_demo.bat`) sert le musée sur
+http://127.0.0.1:8000/pages/musee.html. La clé vient alors de
+`IA or NOT BE/detective/.env` (`GROQ_API_KEY=ta_clé`, jamais versionné), les temps
+de réponse sont chronométrés côté serveur et un rechargement reprend la partie.
+`render.yaml` (racine) décrit un hébergement de cette variante.
 
 ## Le moteur de décision
 

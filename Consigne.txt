@@ -1,0 +1,31 @@
+Dans ce labyrinthe en 2D, aux couleurs et dans le thème du défi national choisi, vous devez faire des choix : chaque porte peut tout changer ! gagner ou perdre des points, accéder à un nouvel effet, gagner un accessoire... perdre les commandes !
+
+Déplace-toi dans une carte en 2D (ou 3D avec un plan), franchis un maximum de portes et marque le plus de points possible. Mais attention : les effets des portes peuvent changer au fil du jeu — commandes inversées, points inversés, sons surprenants, tirs différents, téléportation… et parfois, leur apparence ne révèle rien ! Les portes peuvent avoir plusieurs effets dans le temps, une séquence de portes spécifiques peut déclencher un effet particulier....
+
+Tente également de créer des raccourcis en tirant sur des murs destructibles pour gagner du temps (ou en perdre s'ils ne le sont pas)
+
+Joue contre la montre, saisis ton pseudo et grimpe dans un des classements du serveur.
+
+Envie de pimenter la partie ? Tente un multijoueur (deux personnes localement ou en ligne --utilise une bibliothèque comme socketIO--) ou crée des bots qui se déplacent et te tirent dessus. Propose une vue visiteur pour que tes potes puissent suivre ta progression
+
+À toi de trouver la sortie… et de viser le meilleur score !
+Elements attendus
+
+Pour Lasergame Evolution, un jeu doit divertir, être original et esthétique. Les règles doivent être simples, l'immersion doit être rapide. Nos critères :
+
+    L'objectif principal est le divertissement, l'envie de rejouer
+    L'originalité des actions et les surprises (le fun)
+    La gestion de classements comme le score, le nombre de portes, le nombre de clics et tous les critères mesurables de votre choix
+    L'esthétique et la bande son (libre de droits) seront également un atout.
+    Les modes de jeux sont un plus si vous finissez trop tôt dans la nuit 🙂
+
+Mode de restitution
+
+On adore jouer mais pour comprendre les subtilités de votre jeu, fournissez-nous :
+
+    Le lien de votre page
+    La procédure pour activer la partie (un bouton d'aide ou un lien de documentation)
+    Un résumé des actions et séquences cachées (on a peu de temps pour tester toutes les combinaisons de chaque jeu de chaque équipe)
+    Le lien de forge de votre code (Git)
+
+à envoyer par le biais du système de dépôt du site de la Nuit de l'Info (par exemple, un fichier README)

@@ -13,22 +13,16 @@
         </a>
         <nav>
             <a href="/pages/musee.html">Accueil</a>
-            <a href="/pages/expos.html" class="Selected">Expositions</a>
+            <a href="/pages/couloir.html" class="Selected">Expositions</a>
         </nav>
     </header>
 
-    <section>
-        <div class="categorie">
-            <h2 class="topTitle">
-                titre
-            </h2>
-            <a class="door" href="/pages/objets.html?categorie=titre&date=date">
-                <img src="/images/door.png" alt="porte">
-            </a>
-            <div class="tapis">
-
-            </div>
-        </div>
+    <section id="categories" aria-label="Catégories des expositions">
     </section>
+    <script src="../js/loop_create_door.js"></script>
+    <script>
+        loadExhibitions(document.querySelector("#categories"), null)
+            .catch(console.error);
+    </script>
 </body>
 </html>
