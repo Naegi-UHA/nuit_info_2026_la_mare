@@ -18,6 +18,8 @@ from backend.game.verdict import Verdict
 
 
 MAX_TEXT = 4000
+PASTE_MIN_CHARS = 4
+PASTE_MIN_SHARE = 0.5
 MAX_GAMES = 100
 GAME_LIFETIME = 30 * 60
 RAFALE_INTRO = "Jeu de vitesse ! Trois questions, un seul mot à chaque fois."
@@ -87,7 +89,7 @@ class Partie:
             raise Refus(409, "La devise est déjà en cours de saisie.")
         return self._step("etalon", devise=self.devise)
 
-    def send(self, text: str) -> dict:
+    def send(self, text: str, colle: int = 0) -> dict:
         elapsed = 0.0 if self.started is None else self.clock() - self.started
         answer = text.strip()
         if self.etape in ("lecture", "verdict") or (self.etape == "question" and not answer):
@@ -95,6 +97,9 @@ class Partie:
                 raise Refus(422, "Une réponse vide ne compte pas.")
             raise Refus(409, "Aucune réponse n'est attendue à cette étape.")
         self.history.append({"qui": "visitor", "texte": answer or "(passé)"})
+        if self.etape != "etalon" and _pasted(answer, colle):
+            lieu = "rafale" if self.etape == "rafale" else f"tour {self.session.answer_count + 1}"
+            self.session.minijeux.setdefault("collages", []).append(lieu)
         if self.etape == "etalon":
             self.session.minijeux["etalon"] = {"phrase": self.devise, **_timed(answer, text, elapsed)}
             return self._step("question", message=self.opening)
@@ -136,6 +141,11 @@ class Partie:
                       content_judge=self.game.last_content_judge)
         except Exception as error:
             log_error("sauvegarde de la partie web", error)
+
+
+def _pasted(answer: str, colle: int) -> bool:
+    """La réponse vient-elle surtout d'un collage ? (caractères collés annoncés par la page)"""
+    return colle >= PASTE_MIN_CHARS and colle >= PASTE_MIN_SHARE * len(answer)
 
 
 def _timed(answer: str, raw: str, elapsed: float) -> dict:
@@ -199,7 +209,7 @@ class Parties:
         with partie.lock:
             return partie.ready()
 
-    def send(self, identifier: str, numero: int, texte: str) -> dict:
+    def send(self, identifier: str, numero: int, texte: str, colle: int = 0) -> dict:
         partie = self.find(identifier)
         with partie.lock:
             if numero != partie.numero:
@@ -207,6 +217,6 @@ class Parties:
                 if partie.last and partie.last[:2] == (numero, texte):
                     return partie.last[2]
                 raise Refus(409, "Cette réponse est déjà enregistrée.")
-            reply = partie.send(texte)
+            reply = partie.send(texte, colle)
             partie.last = (numero, texte, reply)
             return reply

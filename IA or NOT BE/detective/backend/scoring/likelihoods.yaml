@@ -64,6 +64,11 @@ signaux:
   caricature:       {canal: CONTENU, cout_humain: faible, justification: "marqueurs humains trop réguliers"}
   memory_forgot:    {canal: INTERACTION, cout_ia: nul, justification: "une IA peut feindre l'oubli"}
 
+  # Collage vu par la page (le texte n'a pas été tapé) : un humain qui répond de
+  # lui-même n'a rien à coller.
+  collage_web:      {canal: PRODUCTION, cout_ia: eleve, cout_humain: eleve, justification: "réponse collée : le relais devrait tout retaper"}
+  collage_repete:   {canal: PRODUCTION, cout_ia: eleve, cout_humain: eleve, justification: "plusieurs réponses collées"}
+
   # --- étape 3 : capteurs de production, déclarés avec leurs DEUX coûts
   #   cout_ia     : coût pour une IA relayée d'avoir ici l'air humain
   #   cout_humain : coût pour un humain d'avoir ici l'air d'une IA

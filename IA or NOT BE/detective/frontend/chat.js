@@ -208,8 +208,21 @@
     const submit = el("button", "det-button", "Répondre");
     submit.type = "submit";
     submit.disabled = true;
+    // Ce qui arrive collé est compté ; déplacer son propre texte ne l'est pas.
+    let colle = 0, coupe = "";
+    const selection = () => field.value.slice(field.selectionStart, field.selectionEnd);
+    ["copy", "cut"].forEach((t) => field.addEventListener(t, () => { coupe = selection(); }));
+    const compter = (data) => {
+      const texte = data ? data.getData("text") : "";
+      if (texte && texte !== coupe) colle += texte.trim().length;
+    };
     if (noPaste) ["paste", "drop"].forEach((t) => field.addEventListener(t, (e) => e.preventDefault()));
+    else {
+      field.addEventListener("paste", (e) => compter(e.clipboardData));
+      field.addEventListener("drop", (e) => compter(e.dataTransfer));
+    }
     field.addEventListener("input", () => {
+      if (!field.value) colle = 0; // tout effacé : on repart de zéro
       submit.disabled = !field.value.trim();
       field.style.height = "auto";
       field.style.height = Math.min(field.scrollHeight + 2, 140) + "px";
@@ -224,7 +237,7 @@
     });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      if (field.value.trim()) send(field.value);
+      if (field.value.trim()) send(field.value, colle);
     });
     form.append(field, submit);
     if (skippable) form.append(button("Je passe", () => send(""), true));
@@ -546,13 +559,13 @@
     }
   }
 
-  async function send(text) {
+  async function send(text, colle) {
     const turn = generation;
     const numero = partie.numero;
     const mine = say(text.trim() || "(passé)", "visitor");
     const done = waiting();
     try {
-      const data = await api(`/api/partie/${partie.id}/envoi`, { numero, texte: text });
+      const data = await api(`/api/partie/${partie.id}/envoi`, { numero, texte: text, colle: colle || 0 });
       if (turn !== generation) return;
       done();
       partie = { ...partie, ...data };
@@ -562,7 +575,7 @@
       done();
       mine.remove();
       if (error.status === 409) return start(); // l'écran retarde : on reprend l'état du serveur
-      failure(error, () => send(text));
+      failure(error, () => send(text, colle));
     }
   }
 
@@ -614,7 +627,9 @@
     const head = el("div", "det-ticket-head");
     head.append(el("span", null, "Musée des inventions givrées"), el("span", null, "Billet d'entrée"));
     const seal = el("div", "det-seal", v.label);
-    const score = el("p", "det-score", `Probabilité d'IA : ${v.pourcentage} % (${v.certitude})`);
+    // Entre 50 et 67 %, le verdict reste « humain » : on dit pourquoi.
+    const doute = v.label === "HUMAIN" && v.pourcentage >= 50 ? " Il faut 67 % pour accuser." : "";
+    const score = el("p", "det-score", `Probabilité d'IA : ${v.pourcentage} % (${v.certitude}).${doute}`);
     const gauge = el("div", "det-gauge");
     gauge.setAttribute("role", "img");
     gauge.setAttribute("aria-label", `Probabilité d'IA ${v.pourcentage} %`);

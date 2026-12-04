@@ -48,6 +48,7 @@ class Cle(BaseModel):
 class Envoi(BaseModel):
     numero: int
     texte: str = Field(default="", max_length=MAX_TEXT)
+    colle: int = Field(default=0, ge=0)  # caractères collés, vus par la page
 
 
 def create_app(
@@ -128,7 +129,7 @@ def create_app(
 
     @app.post("/api/partie/{identifier}/envoi")
     def send(identifier: str, envoi: Envoi) -> dict:
-        return parties.send(identifier, envoi.numero, envoi.texte)
+        return parties.send(identifier, envoi.numero, envoi.texte, envoi.colle)
 
     @app.get("/{path:path}")
     def site(path: str) -> FileResponse:

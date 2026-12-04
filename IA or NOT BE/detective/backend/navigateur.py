@@ -110,9 +110,11 @@ class Navigateur:
                 return self.parties.ready(parts[2])
             if parts[3] == "envoi":
                 numero, texte = body.get("numero"), body.get("texte", "")
+                colle = body.get("colle", 0)
+                colle = colle if isinstance(colle, int) and colle > 0 else 0
                 if not isinstance(numero, int) or not isinstance(texte, str) or len(texte) > MAX_TEXT:
                     raise Refus(422, "Envoi invalide.")
-                return self.parties.send(parts[2], numero, texte)
+                return self.parties.send(parts[2], numero, texte, colle)
         raise Refus(404, "Chemin inconnu.")
 
     def requete(self, method: str, path: str, body: str = "") -> str:
