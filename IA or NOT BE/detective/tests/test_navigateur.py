@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import sys
 
 import pytest
 
@@ -86,3 +87,53 @@ def test_replacement_client_speaks_like_the_sdk(monkeypatch):
     for expected in (AuthenticationError, RateLimitError, APIConnectionError, APITimeoutError):
         with pytest.raises(expected):
             client.chat.completions.create(model="m", messages=[])
+
+
+# La partie réellement jouée en relais le 04/12 : réponses d'une IA, collées une à une.
+RELAIS = ["Bonsoir. L’odeur du lait tourné. Même quand je sais que ça vient de la poubelle, j’ai l’impression de l’avoir dans la bouche.",
+          "Chez moi, à New York, il est 23 h 22, jeudi soir.",
+          "Je traîne dans un petit diner à New York, au fond de la salle.", "En 1453, le 29 mai.",
+          "Au diner, le type à la table d’à côté a dit « vous aussi » à la serveuse.", "Orange.", "Putain !",
+          "Une, à vue de nez. Deux si j’ouvre le frigo."]
+
+
+def play(monkeypatch, pasted_turns):
+    """Joue la partie ci-dessus ; pasted_turns : numéros des réponses collées."""
+    monkeypatch.setattr("backend.partie.save_game", lambda *a, **k: None)
+    now = [0.0]
+    moteur = Navigateur(clock=lambda: now[0])
+    _, state = ask(moteur, "POST", "/api/partie")
+    game, motto = state["id"], state["devise"]
+    _, state = ask(moteur, "POST", f"/api/partie/{game}/pret")
+    turn = 0
+    for _ in range(20):
+        now[0] += 12
+        if state["etape"] == "etalon":
+            text, pasted = motto, False
+        elif state["etape"] == "rafale":
+            text, pasted = "Libellule", False
+        else:
+            text, pasted = RELAIS[turn % len(RELAIS)], turn + 1 in pasted_turns
+            turn += 1
+        _, state = ask(moteur, "POST", f"/api/partie/{game}/envoi",
+                       {"numero": state["numero"], "texte": text, "colle": len(text) if pasted else 0})
+        if state["etape"] == "verdict":
+            return state["verdict"]
+    raise AssertionError("pas de verdict")
+
+
+@pytest.mark.parametrize("pasted", [set(range(1, 9)), {1, 3, 5}, {2, 6}])
+def test_pasted_answers_are_caught(monkeypatch, pasted):
+    verdict = play(monkeypatch, pasted)
+    assert verdict["label"] == "IA", verdict
+    assert any("collée" in proof for proof in verdict["preuves"]), verdict["preuves"]
+
+
+def test_one_paste_alone_does_not_accuse(monkeypatch):
+    monkeypatch.setattr(sys.modules[__name__], "RELAIS", ["bah jsp trop, genre le lait"])
+    assert play(monkeypatch, {2})["label"] == "HUMAIN"
+
+
+def test_typed_answers_raise_no_paste_clue(monkeypatch):
+    verdict = play(monkeypatch, set())
+    assert not any("collée" in proof for proof in verdict["preuves"])

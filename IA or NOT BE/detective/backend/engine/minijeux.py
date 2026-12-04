@@ -86,6 +86,17 @@ def rafale(minijeux: dict[str, Any]) -> list[Signal]:
     return []
 
 
+def collages(minijeux: dict[str, Any]) -> list[Signal]:
+    """Réponses que la page web a vu coller (« tour 3 », « rafale »)."""
+    vus = minijeux.get("collages") or []
+    if not vus:
+        return []
+    preuve = f"Réponse collée, pas tapée : {', '.join(vus)}."
+    if len(vus) == 1:
+        return [emit("collage_web", preuve)]
+    return [emit("collage_repete", preuve, min(1.0, len(vus) - 2.0))]
+
+
 def signaux(minijeux: dict[str, Any] | None, records: Sequence[Any]) -> list[Signal]:
     minijeux = minijeux or {}
-    return [*compose_vs_recopie(minijeux, records), *rafale(minijeux)]
+    return [*collages(minijeux), *compose_vs_recopie(minijeux, records), *rafale(minijeux)]

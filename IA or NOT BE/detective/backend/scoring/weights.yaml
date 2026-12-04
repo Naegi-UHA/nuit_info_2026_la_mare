@@ -70,6 +70,11 @@ signaux:
   constraint_broken:   {famille: actif, force: faible, poids: 1.0, score: 0.25, confiance: 0.50}
   constraint_perfect:  {famille: actif, force: faible, poids: 1.2, score: 0.85, confiance: 0.65}
   canary:              {famille: actif, force: irrefutable,  poids: 3.0, score: 0.95, confiance: 0.85, ancre: true}  # version web
+  # Collage réellement observé par la page web (événement « paste » ou glisser-
+  # déposer). Un seul : un humain peut coller un mot ; reste sous le seuil.
+  # Deux ou plus : suffit à dépasser 67 % même contre tout le style « humain ».
+  collage_web:         {famille: copie, force: moyenne, poids: 1.0, score: 0.95, confiance: 0.67}
+  collage_repete:      {famille: copie, force: irrefutable, poids: 3.0, score: 0.95, confiance: 0.67, confiance_part: 0.28, ancre: true}
   # --- style
   # unique : un seul indice par partie (moyenne des tours). Poids provisoire.
   oculus:              {famille: style, force: faible, poids: 0.4, unique: true}
