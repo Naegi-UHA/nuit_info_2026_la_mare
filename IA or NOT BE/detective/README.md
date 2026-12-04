@@ -49,13 +49,17 @@ python -m backend.main      # puis http://127.0.0.1:8000/pages/musee.html
 espaces. Relance le serveur après un changement. Au démarrage, il indique si une
 clé est détectée.
 
-Sans aucune clé, la fenêtre du détective en demande une (le pingouin se cache
-les yeux pendant la saisie), la vérifie auprès de Groq et l'écrit dans `.env`.
-Elle ne peut pas remplacer une clé déjà configurée. « Continuer sans clé » joue
-avec les questions préécrites.
+Sans aucune clé, la fenêtre en demande une avant de commencer (le conservateur se
+cache les yeux). Groq, xAI, Gemini, OpenAI, OpenRouter et Anthropic sont reconnus
+à la forme de la clé ; Mistral se choisit dans la liste. La clé n'est envoyée
+qu'à son fournisseur, un modèle est pris dans sa liste et vérifié, puis le tout
+est écrit dans `.env`. Elle ne peut pas remplacer une clé déjà configurée.
+
+À tout moment, « Passer le contrôle » (ou Échap), à confirmer, ouvre le musée. Un
+rechargement de la page reprend la partie où elle en était.
 
 `pages/musee.html` charge `frontend/chat.js` et `frontend/style.css` : le
-détective s'affiche par-dessus le musée (devise, questions, rafale, verdict),
+détective s'affiche par-dessus le musée (devise, questions, rafale, billet de verdict),
 puis laisse entrer, quel que soit le verdict. L'accès est retenu pour l'onglet ;
 `musee.html?rejouer` relance le contrôle. Si le serveur ne répond pas, un bouton
 « Entrer sans contrôle » évite de bloquer le musée (cas de GitHub Pages, qui

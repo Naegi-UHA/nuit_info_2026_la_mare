@@ -12,10 +12,12 @@ import argparse
 from contextlib import asynccontextmanager
 from pathlib import Path
 import secrets
+import socket
 from threading import Lock, Timer
 import time
 from typing import Callable
 from urllib.parse import urlsplit
+from urllib.request import urlopen
 import webbrowser
 
 from fastapi import FastAPI, HTTPException, Request
@@ -23,7 +25,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from backend.brain.base import DetectiveBrain
-from backend.cle import FORMAT, check_with_groq, has_key, save_key
+from backend.cle import FORMAT, FOURNISSEURS, check_key, find_provider, has_key, save_key
 from backend.cli import _build_brain
 from backend.config import PROJECT_ROOT
 from backend.engine.minijeux import tirer_devise, tirer_rafale
@@ -63,6 +65,8 @@ class Partie:
         self.rafale: list[str] = []
         self.next_line = ""
         self.last: tuple[int, str, dict] | None = None  # dernier envoi et sa réponse
+        self.history: list[dict[str, str]] = []  # conversation, pour la reprise
+        self.current: dict = {}  # dernière étape envoyée au navigateur
         try:
             self.opening = self.game.start(self.session)
         except Exception as error:
@@ -82,7 +86,15 @@ class Partie:
         self.etape = etape
         self.numero += 1
         self.started = self.clock() if etape != "lecture" else None
-        return self.view(**extra)
+        for name in ("intro", "message"):
+            if extra.get(name):
+                self.history.append({"qui": "detective", "texte": str(extra[name])})
+        self.current = self.view(**extra)
+        return self.current
+
+    def resume(self) -> dict:
+        """État complet après un rechargement ; le chronomètre, lui, a continué."""
+        return {**(self.current or self.view()), "devise": self.devise, "historique": self.history}
 
     def ready(self) -> dict:
         """La devise est lue : le chronomètre de recopie part maintenant."""
@@ -95,6 +107,11 @@ class Partie:
     def send(self, text: str) -> dict:
         elapsed = 0.0 if self.started is None else self.clock() - self.started
         answer = text.strip()
+        if self.etape in ("lecture", "verdict") or (self.etape == "question" and not answer):
+            if self.etape == "question":
+                raise HTTPException(422, "Une réponse vide ne compte pas.")
+            raise HTTPException(409, "Aucune réponse n'est attendue à cette étape.")
+        self.history.append({"qui": "visitor", "texte": answer or "(passé)"})
         if self.etape == "etalon":
             self.session.minijeux["etalon"] = {"phrase": self.devise, **_timed(answer, text, elapsed)}
             return self._step("question", message=self.opening)
@@ -104,11 +121,7 @@ class Partie:
             if len(done) < len(self.rafale):
                 return self._step("rafale", message=f"{self.rafale[len(done)]} ?")
             return self._step("question", message=self.next_line)
-        if self.etape == "question":
-            if not answer:
-                raise HTTPException(422, "Une réponse vide ne compte pas.")
-            return self._answer(answer, text, elapsed)
-        raise HTTPException(409, "Aucune réponse n'est attendue à cette étape.")
+        return self._answer(answer, text, elapsed)
 
     def _answer(self, answer: str, raw: str, elapsed: float) -> dict:
         count = self.session.answer_count
@@ -167,6 +180,7 @@ def _public_verdict(verdict: Verdict) -> dict:
 
 class Cle(BaseModel):
     cle: str
+    fournisseur: str | None = None
 
 
 class Envoi(BaseModel):
@@ -179,7 +193,7 @@ def create_app(
     clock: Callable[[], float] = time.monotonic,
     start_oculus: bool = True,
     env_file: Path = PROJECT_ROOT / ".env",
-    key_check: Callable[[str], bool | None] = check_with_groq,
+    key_check: Callable[..., list[str] | bool | None] = check_key,
     public: bool = False,
 ) -> FastAPI:
     games: dict[str, Partie] = {}
@@ -211,7 +225,10 @@ def create_app(
     @app.get("/api/cle")
     def key_present() -> dict:
         # En ligne, la clé vient de l'hébergeur : aucun visiteur n'en saisit.
-        return {"presente": public or has_key(env_file)}
+        return {
+            "presente": public or has_key(env_file),
+            "fournisseurs": [{"id": f.id, "nom": f.nom, "prefixe": f.prefixe} for f in FOURNISSEURS],
+        }
 
     @app.post("/api/cle")
     def give_key(body: Cle, request: Request) -> dict:
@@ -223,17 +240,20 @@ def create_app(
             key = body.cle.strip()
             if not FORMAT.fullmatch(key):
                 raise HTTPException(422, "Format inattendu.")
-            accepted = key_check(key)
-            if accepted is None:
-                raise HTTPException(503, "Groq injoignable.")
-            if not accepted:
-                raise HTTPException(401, "Clé refusée par Groq.")
+            provider = find_provider(key, body.fournisseur)
+            if provider is None:
+                raise HTTPException(400, "Fournisseur à préciser.")
+            models = key_check(provider, key)
+            if models is False:
+                raise HTTPException(401, "Clé refusée.")
+            if not models:
+                raise HTTPException(503, "Fournisseur injoignable.")
             try:
-                save_key(key, env_file)
+                save_key(provider, key, models, env_file)
             except OSError as error:
                 log_error("écriture de la clé", type(error).__name__)
                 raise HTTPException(500, "Impossible d'écrire le fichier .env.") from None
-        return {"presente": True}
+        return {"presente": True, "fournisseur": provider.nom, "modele": models[0]}
 
     @app.post("/api/partie")
     def new_game() -> dict:
@@ -247,6 +267,12 @@ def create_app(
                 del games[min(games, key=lambda k: games[k].touched)]
             games[identifier] = partie
         return partie.view(id=identifier, devise=partie.devise)
+
+    @app.get("/api/partie/{identifier}")
+    def resume(identifier: str) -> dict:
+        partie = find(identifier)
+        with partie.lock:
+            return partie.resume()
 
     @app.post("/api/partie/{identifier}/pret")
     def ready(identifier: str) -> dict:
@@ -296,6 +322,20 @@ def key_status() -> str:
     return f"Aucune clé : le détective la demandera dans le musée (ou GROQ_API_KEY dans {where})."
 
 
+def port_busy(port: int) -> bool:
+    with socket.socket() as probe:
+        probe.settimeout(1)
+        return probe.connect_ex(("127.0.0.1", port)) == 0
+
+
+def already_serving(port: int) -> bool:
+    try:
+        with urlopen(f"http://127.0.0.1:{port}/api/cle", timeout=3) as reply:
+            return b"presente" in reply.read()
+    except OSError:
+        return False
+
+
 def main() -> None:
     import uvicorn
 
@@ -305,6 +345,14 @@ def main() -> None:
     parser.add_argument("--open", action="store_true", help="ouvre le musée dans le navigateur")
     options = parser.parse_args()
     url = f"http://127.0.0.1:{options.port}/pages/musee.html"
+    if port_busy(options.port):
+        if already_serving(options.port):  # second double-clic : rien à relancer
+            print(f"Le détective tourne déjà : {url}")
+            if options.open:
+                webbrowser.open(url)
+            return
+        raise SystemExit(f"Le port {options.port} est pris par un autre programme : "
+                         "ferme-le ou lance avec --port 8010.")
     print(key_status())
     print(f"Musée : {url}")
     if options.open:
