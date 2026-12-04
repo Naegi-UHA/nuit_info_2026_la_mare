@@ -38,49 +38,39 @@ dans `games/` (non versionné), les incidents dans `games/errors.log`.
 
 ## Sur le site : contrôle d'entrée du musée
 
-Depuis ce dossier, avec le même `.env` :
+**Rien à installer.** Ouvre `pages/musee.html` (Live Server, GitHub Pages ou même
+depuis le disque) : le conservateur demande une clé API, et la partie commence.
+Une connexion internet suffit.
+
+- **Fournisseurs :** Groq, xAI (Grok), Google Gemini, OpenAI, Perplexity,
+  OpenRouter, Anthropic et Mistral. La forme de la clé suffit à reconnaître la
+  plupart ; sinon, un bouton par fournisseur. « Continuer sans clé » joue avec les
+  questions préécrites.
+- **Où va la clé :** elle reste dans l'onglet (`sessionStorage`) et n'est envoyée
+  qu'à son fournisseur. Rien n'est écrit sur le disque ; fermer l'onglet l'oublie.
+- **Comment :** le même moteur Python tourne dans la page (Pyodide, chargé depuis
+  jsDelivr, quelques secondes la première fois). Recharger la page recommence la
+  partie.
+
+« Passer le contrôle » (ou Échap), à confirmer, ouvre le musée à tout moment.
+Après le verdict, quel qu'il soit, le visiteur entre. `musee.html?rejouer`
+relance le contrôle. La barrière est côté navigateur : elle filtre le parcours,
+elle ne protège aucun contenu.
+
+**Après toute modification de `backend/`, `config/` ou `data/`**, regénère le
+paquet lu par le navigateur (un test le vérifie) :
 
 ```powershell
-python -m backend.main      # puis http://127.0.0.1:8000/pages/musee.html
+python scripts/construire_web.py
 ```
 
-**La clé** se met dans `IA or NOT BE/detective/.env` (créé à partir de
-`.env.example`, jamais versionné), sur la ligne `GROQ_API_KEY=ta_clé`, sans
-espaces. Relance le serveur après un changement. Au démarrage, il indique si une
-clé est détectée.
+### Variante avec serveur local (facultative)
 
-Sans aucune clé, la fenêtre en demande une avant de commencer (le conservateur se
-cache les yeux). Groq, xAI, Gemini, OpenAI, OpenRouter et Anthropic sont reconnus
-à la forme de la clé ; Mistral se choisit dans la liste. La clé n'est envoyée
-qu'à son fournisseur, un modèle est pris dans sa liste et vérifié, puis le tout
-est écrit dans `.env`. Elle ne peut pas remplacer une clé déjà configurée.
-
-À tout moment, « Passer le contrôle » (ou Échap), à confirmer, ouvre le musée. Un
-rechargement de la page reprend la partie où elle en était.
-
-`pages/musee.html` charge `frontend/chat.js` et `frontend/style.css` : le
-détective s'affiche par-dessus le musée (devise, questions, rafale, billet de verdict),
-puis laisse entrer, quel que soit le verdict. L'accès est retenu pour l'onglet ;
-`musee.html?rejouer` relance le contrôle. Si le serveur ne répond pas, un bouton
-« Entrer sans contrôle » évite de bloquer le musée (cas de GitHub Pages, qui
-n'exécute pas Python). La barrière est côté navigateur : elle filtre le
-parcours, elle ne protège aucun contenu.
-
-`backend/main.py` ne sert que les fichiers du site (jamais `.env`, `games/` ni
-le code), écoute sur `127.0.0.1` seulement et chronomètre les réponses
-lui-même. Le collage et le rythme de frappe ne sont pas encore mesurés sur le
-web.
-
-### Démo
-
-- **Sur ce PC :** double-clic sur `LANCER-LE-MUSEE.bat` (racine du
-  projet) ou sur `demarrer_demo.bat`. La première fois, il installe ce qui manque
-  (Python 3.11 et une connexion suffisent).
-- **En ligne, avec un lien à partager :** `render.yaml` (racine du dépôt) décrit
-  le service. Sur Render, crée un « Blueprint » depuis le dépôt, branche
-  `chatbot_interface`, et saisis `GROQ_API_KEY` dans le tableau de bord. En ligne,
-  Oculus est coupé, la fenêtre ne demande jamais de clé, et chaque visiteur
-  consomme le quota de cette clé.
+`python -m backend.main` (ou `demarrer_demo.bat`) sert le musée sur
+http://127.0.0.1:8000/pages/musee.html. La clé vient alors de
+`IA or NOT BE/detective/.env` (`GROQ_API_KEY=ta_clé`, jamais versionné), les temps
+de réponse sont chronométrés côté serveur et un rechargement reprend la partie.
+`render.yaml` (racine) décrit un hébergement de cette variante.
 
 ## Le moteur de décision
 

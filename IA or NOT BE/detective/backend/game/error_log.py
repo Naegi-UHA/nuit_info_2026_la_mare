@@ -13,7 +13,7 @@ from backend.config import PROJECT_ROOT
 
 LOG_PATH = PROJECT_ROOT / "games" / "errors.log"
 MESSAGE_LIMIT = 300
-_KEY_SHAPES = re.compile(r"(?:gsk_|xai-|sk-|AIza)[A-Za-z0-9_\-]{6,}")
+_KEY_SHAPES = re.compile(r"(?:gsk_|xai-|sk-|AIza|pplx-)[A-Za-z0-9_\-]{6,}")
 
 
 def scrub(text: str) -> str:

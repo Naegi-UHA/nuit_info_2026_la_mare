@@ -7,7 +7,8 @@
 
   const ACCES = "musee-acces";
   const PARTIE = "musee-partie";
-  const SERVEUR = "http://127.0.0.1:8000";
+  const CLE = "musee-cle";
+  const ICI = document.currentScript.src;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   const store = {
@@ -243,10 +244,21 @@
     return () => { dots.remove(); mood(); };
   }
 
-  /* ---------- Échanges avec le serveur ---------- */
-  async function api(path, body, method) {
+  /* ---------- Échanges avec le détective ---------- */
+  /* Deux façons de jouer : avec le serveur local s'il sert la page (clé du
+     .env), sinon le moteur tourne ici même, dans le navigateur. */
+  let mode = null; // "serveur" | "navigateur"
+  let chargement = null; // promesse du moteur du navigateur
+  let moteur = null;
+
+  const within = (promise, ms) => new Promise((ok, non) => {
+    const timer = setTimeout(() => non(new Error("délai dépassé")), ms);
+    promise.then(ok, non).finally(() => clearTimeout(timer));
+  });
+
+  async function call(path, body, method, ms) {
     const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), 60000);
+    const timer = setTimeout(() => abort.abort(), ms);
     try {
       const response = await fetch(path, {
         method: method || "POST",
@@ -261,6 +273,78 @@
     }
   }
 
+  async function findMode() {
+    if (mode) return mode;
+    if (location.protocol !== "file:") {
+      try {
+        const reply = await call("/api/cle", undefined, "GET", 8000);
+        if (typeof reply.presente === "boolean") return (mode = "serveur");
+      } catch (_) { /* pas de serveur du détective ici */ }
+    }
+    return (mode = "navigateur");
+  }
+
+  function script(name) {
+    return new Promise((ok, non) => {
+      const node = document.createElement("script");
+      node.src = new URL(name, ICI).href;
+      node.onload = ok;
+      node.onerror = () => { node.remove(); non(new Error(name)); };
+      document.head.append(node);
+    });
+  }
+
+  function prepare() {
+    if (moteur && moteur.mort()) { moteur = null; chargement = null; }
+    if (!chargement) {
+      chargement = Promise.all([script("moteur-paquet.js"), script("moteur.js")])
+        .then(() => (moteur = window.creerMoteur(window.DET_PAQUET)));
+      chargement.catch(() => { chargement = null; });
+    }
+    return chargement;
+  }
+
+  const savedKey = () => { try { return JSON.parse(store.get(CLE)); } catch (_) { return null; } };
+
+  async function ask(engine, method, path, body) {
+    const reply = await within(engine.requete(method, path, body), 60000);
+    if (reply.status >= 400) throw Object.assign(new Error("moteur " + reply.status), { status: reply.status });
+    return reply.data;
+  }
+
+  async function local(path, body, method) {
+    const verb = method || "POST";
+    const engine = await prepare();
+    if (path === "/api/cle" && verb === "GET") {
+      return { presente: !!savedKey(), fournisseurs: window.DET_PAQUET.fournisseurs };
+    }
+    try {
+      await within(engine.pret, 120000);
+    } catch (error) {
+      engine.fermer();
+      moteur = null;
+      chargement = null;
+      throw Object.assign(error, { installation: true });
+    }
+    const saved = savedKey();
+    if (saved && !engine.configure && path !== "/api/cle") {
+      try { await ask(engine, "POST", "/api/cle", saved); engine.configure = true; }
+      catch (_) { store.drop(CLE); }
+    }
+    const data = await ask(engine, verb, path, body);
+    if (path === "/api/cle") {
+      engine.configure = true;
+      store.set(CLE, JSON.stringify({ cle: body.cle, fournisseur: data.id, modeles: data.modeles }));
+    }
+    return data;
+  }
+
+  async function api(path, body, method) {
+    return (await findMode()) === "serveur" ? call(path, body, method, 60000) : local(path, body, method);
+  }
+
+  const installing = () => mode === "navigateur" && !(moteur && moteur.configure !== undefined);
+
   function failure(error, retry) {
     mood();
     if (error.status === 404 && partie) {
@@ -268,46 +352,10 @@
       actions(button("Recommencer", () => { store.drop(PARTIE); start(); }));
       return;
     }
-    const asleep = !partie && onThisComputer();
-    if (asleep) {
-      say("Je dors encore sur cet ordinateur.");
-      say("Ouvre « LANCER-LE-MUSEE », à la racine du projet : je me réveille tout seul ici.", "detective", 120);
-    } else {
-      say("La liaison est coupée pour le moment.");
-    }
+    say(mode === "navigateur"
+      ? "Je n'arrive pas à m'installer. Vérifie la connexion internet, puis réessaie."
+      : "La liaison est coupée pour le moment.");
     actions(button("Réessayer", retry), button("Entrer sans contrôle", enter, true));
-    if (asleep) watch(generation);
-  }
-
-  const onThisComputer = () => location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
-
-  /* Tant que cet écran est affiché, on guette le démarrage du serveur. */
-  function watch(turn) {
-    setTimeout(async () => {
-      if (turn !== generation || !overlay.isConnected) return;
-      if (await moveToServer()) return;
-      if (location.port === "8000") {
-        try {
-          await api("/api/cle", undefined, "GET");
-          if (turn === generation) start();
-          return;
-        } catch (_) { /* toujours endormi */ }
-      }
-      watch(turn);
-    }, 2000);
-  }
-
-  /* Page ouverte autrement (Live Server, fichier) : si le serveur du détective
-     tourne sur ce PC, on y va. « no-cors » : on teste seulement sa présence. */
-  async function moveToServer() {
-    if (!onThisComputer() || location.port === "8000") return false;
-    try {
-      await fetch(SERVEUR + "/api/cle", { mode: "no-cors" });
-    } catch (_) {
-      return false;
-    }
-    location.replace(SERVEUR + "/pages/musee.html" + location.search);
-    return true;
   }
 
   /* ---------- Début, reprise, clé ---------- */
@@ -326,6 +374,10 @@
     partie = null;
     const turn = generation;
     try {
+      if ((await findMode()) === "navigateur") {
+        if (!moteur) store.drop(PARTIE); // le moteur d'une page rechargée repart de zéro
+        await prepare();
+      }
       const saved = store.get(PARTIE);
       if (saved) {
         try {
@@ -341,7 +393,7 @@
       if (turn !== generation) return;
       if (!key.presente) return askKey(key.fournisseurs);
     } catch (error) {
-      if (turn !== generation || await moveToServer()) return;
+      if (turn !== generation) return;
       return failure(error, start);
     }
     openFile();
@@ -353,7 +405,9 @@
     step("cle");
     counter.textContent = "Avant de commencer";
     say("Je n'ai pas encore de clé API pour rédiger mes questions. Confie-m'en une : je me cache les yeux.");
-    say("Groq, Grok, Gemini, OpenAI, OpenRouter, Anthropic ou Mistral. Elle reste sur ce PC.", "detective", 120);
+    say(mode === "serveur"
+      ? "Choisis ton fournisseur, ou laisse-moi le reconnaître. La clé reste sur ce PC."
+      : "Choisis ton fournisseur, ou laisse-moi le reconnaître. La clé reste dans cet onglet et ne va qu'à lui.", "detective", 120);
 
     const form = el("form", "det-form det-keyform");
     const field = el("input", "det-input");
@@ -363,10 +417,21 @@
     field.autocomplete = "off";
     field.spellcheck = false;
     field.maxLength = 300;
-    const select = el("select", "det-select");
-    select.setAttribute("aria-label", "Fournisseur de la clé");
-    select.append(new Option("Reconnaître automatiquement", ""));
-    providers.forEach((p) => select.append(new Option(p.nom, p.id)));
+    const chips = el("div", "det-chips");
+    chips.setAttribute("role", "radiogroup");
+    chips.setAttribute("aria-label", "Fournisseur de la clé");
+    const radios = [{ id: "", nom: "Auto" }, ...providers].map((p) => {
+      const label = el("label", "det-chip");
+      const radio = el("input");
+      radio.type = "radio";
+      radio.name = "det-fournisseur";
+      radio.value = p.id;
+      radio.checked = !p.id;
+      label.append(radio, el("span", null, p.nom));
+      chips.append(label);
+      return radio;
+    });
+    const chosen = () => radios.find((r) => r.checked).value;
     const found = el("p", "det-found");
     const submit = el("button", "det-button", "Confier");
     submit.type = "submit";
@@ -376,24 +441,28 @@
     const update = () => {
       const guess = detect();
       submit.disabled = field.value.trim().length < 20;
-      found.textContent = select.value ? ""
+      const auto = !chosen();
+      radios.forEach((r) => r.parentNode.classList.toggle("det-guess", auto && !!guess && r.value === guess.id));
+      found.textContent = !auto ? ""
         : guess ? "Clé reconnue : " + guess.nom
-          : field.value.length > 7 ? "Forme inconnue : choisis le fournisseur dans la liste." : "";
+          : field.value.length > 7 ? "Forme inconnue : choisis ton fournisseur." : "";
       mood(document.activeElement === field || field.value ? "shy" : undefined);
     };
     ["focus", "blur", "input"].forEach((t) => field.addEventListener(t, update));
-    select.addEventListener("change", update);
+    chips.addEventListener("change", update);
 
-    form.append(field, submit, select, found, button("Continuer sans clé", openFile, true));
+    form.append(chips, field, submit, button("Continuer sans clé", openFile, true), found);
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const key = field.value.trim();
       if (submit.disabled) return;
       submit.disabled = true;
-      found.textContent = "Vérification auprès du fournisseur…";
+      found.textContent = installing()
+        ? "Je m'installe puis je vérifie ta clé : quelques secondes la première fois…"
+        : "Vérification auprès du fournisseur…";
       const turn = generation;
       try {
-        const data = await api("/api/cle", { cle: key, fournisseur: select.value || null });
+        const data = await api("/api/cle", { cle: key, fournisseur: chosen() || null });
         if (turn !== generation) return;
         field.value = "";
         mood("happy");
@@ -405,13 +474,14 @@
         if (turn !== generation) return;
         if (error.status === 409) return openFile();
         const reasons = {
-          400: "Je ne reconnais pas cette clé : choisis son fournisseur dans la liste.",
+          400: "Je ne reconnais pas cette clé : choisis son fournisseur.",
           401: "Le fournisseur refuse cette clé.",
           422: "Ça ne ressemble pas à une clé API (pas d'espace, au moins 20 caractères).",
           503: "Je n'obtiens pas de réponse du fournisseur. Vérifie la connexion ou le fournisseur choisi.",
         };
         found.textContent = "";
-        say(reasons[error.status] || "Je n'ai pas pu enregistrer la clé.");
+        say(error.installation ? "Je n'arrive pas à m'installer. Vérifie la connexion internet."
+          : reasons[error.status] || "Je n'ai pas pu enregistrer la clé.");
         if (error.status === 401 || error.status === 422) field.value = "";
         update();
         field.focus();
@@ -425,6 +495,7 @@
     reset();
     step("devise");
     const turn = generation;
+    if (installing()) say("Je m'installe, quelques secondes la première fois…");
     const done = waiting("Le conservateur ouvre un dossier");
     try {
       const data = await api("/api/partie");
@@ -595,6 +666,7 @@
   function enter() {
     if (leaving) return;
     leaving = true;
+    if (moteur) moteur.fermer();
     generation += 1;
     store.set(ACCES, "1");
     store.drop(PARTIE);

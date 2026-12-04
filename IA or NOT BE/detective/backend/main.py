@@ -11,7 +11,6 @@ n'écoute que ce PC ; --host 0.0.0.0 le publie (hébergeur, voir render.yaml).
 import argparse
 from contextlib import asynccontextmanager
 from pathlib import Path
-import secrets
 import socket
 from threading import Lock, Timer
 import time
@@ -28,12 +27,8 @@ from backend.brain.base import DetectiveBrain
 from backend.cle import FORMAT, FOURNISSEURS, check_key, find_provider, has_key, save_key
 from backend.cli import _build_brain
 from backend.config import PROJECT_ROOT
-from backend.engine.minijeux import tirer_devise, tirer_rafale
 from backend.game.error_log import log_error
-from backend.game.game_log import save_game
-from backend.game.orchestrator import GameOrchestrator
-from backend.game.session import GameSession, SessionStatus
-from backend.game.verdict import Verdict
+from backend.partie import MAX_TEXT, Parties, Refus
 from backend.tools import spelling
 from backend.tools.sensors.hf_detector import ENGINE as OCULUS
 
@@ -42,140 +37,7 @@ SITE_ROOT = Path(__file__).resolve().parents[3]
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 PUBLIC_FILES = ("index.html", "data.json")
 PUBLIC_DIRS = ("css", "js", "pages", "images", "casse-site")
-MAX_GAMES = 100
-GAME_LIFETIME = 30 * 60
-MAX_TEXT = 4000
 LOCAL_HOSTS = ("127.0.0.1", "localhost")
-RAFALE_INTRO = "Jeu de vitesse ! Trois questions, un seul mot à chaque fois."
-
-
-class Partie:
-    """Une partie en cours : où en est le visiteur, et depuis quand il écrit."""
-
-    def __init__(self, brain: DetectiveBrain, clock: Callable[[], float]) -> None:
-        self.clock = clock
-        self.game = GameOrchestrator(brain)
-        self.session = GameSession()
-        self.lock = Lock()
-        self.touched = clock()
-        self.numero = 0  # numéro d'étape : un double envoi est refusé
-        self.etape = "lecture"  # lecture → etalon → question / rafale → verdict
-        self.started: float | None = None
-        self.devise = tirer_devise()
-        self.rafale: list[str] = []
-        self.next_line = ""
-        self.last: tuple[int, str, dict] | None = None  # dernier envoi et sa réponse
-        self.history: list[dict[str, str]] = []  # conversation, pour la reprise
-        self.current: dict = {}  # dernière étape envoyée au navigateur
-        try:
-            self.opening = self.game.start(self.session)
-        except Exception as error:
-            log_error("ouverture", error)
-            self.opening = self.game.emergency_question(self.session)
-
-    def view(self, **extra: object) -> dict:
-        return {
-            "etape": self.etape,
-            "numero": self.numero,
-            "reponses": self.session.answer_count,
-            "total": GameSession.MAX_ANSWERS,
-            **extra,
-        }
-
-    def _step(self, etape: str, **extra: object) -> dict:
-        self.etape = etape
-        self.numero += 1
-        self.started = self.clock() if etape != "lecture" else None
-        for name in ("intro", "message"):
-            if extra.get(name):
-                self.history.append({"qui": "detective", "texte": str(extra[name])})
-        self.current = self.view(**extra)
-        return self.current
-
-    def resume(self) -> dict:
-        """État complet après un rechargement ; le chronomètre, lui, a continué."""
-        return {**(self.current or self.view()), "devise": self.devise, "historique": self.history}
-
-    def ready(self) -> dict:
-        """La devise est lue : le chronomètre de recopie part maintenant."""
-        if self.etape == "etalon":  # demande répétée : le chronomètre continue
-            return self.view(devise=self.devise)
-        if self.etape != "lecture":
-            raise HTTPException(409, "La devise est déjà en cours de saisie.")
-        return self._step("etalon", devise=self.devise)
-
-    def send(self, text: str) -> dict:
-        elapsed = 0.0 if self.started is None else self.clock() - self.started
-        answer = text.strip()
-        if self.etape in ("lecture", "verdict") or (self.etape == "question" and not answer):
-            if self.etape == "question":
-                raise HTTPException(422, "Une réponse vide ne compte pas.")
-            raise HTTPException(409, "Aucune réponse n'est attendue à cette étape.")
-        self.history.append({"qui": "visitor", "texte": answer or "(passé)"})
-        if self.etape == "etalon":
-            self.session.minijeux["etalon"] = {"phrase": self.devise, **_timed(answer, text, elapsed)}
-            return self._step("question", message=self.opening)
-        if self.etape == "rafale":
-            done = self.session.minijeux["rafale"]
-            done.append({"question": self.rafale[len(done)], **_timed(answer, text, elapsed)})
-            if len(done) < len(self.rafale):
-                return self._step("rafale", message=f"{self.rafale[len(done)]} ?")
-            return self._step("question", message=self.next_line)
-        return self._answer(answer, text, elapsed)
-
-    def _answer(self, answer: str, raw: str, elapsed: float) -> dict:
-        count = self.session.answer_count
-        try:
-            result = self.game.answer(
-                self.session, answer, response_seconds=elapsed,
-                raw_text=raw, line_count=raw.count("\n") + 1,
-            )
-            message, verdict = result.message, result.verdict
-        except Exception as error:  # le tour continue en mode préécrit
-            log_error("tour web", error)
-            if self.session.answer_count == count and self.session.status is SessionStatus.ACTIVE:
-                message, verdict = self.game.record_offline(self.session, answer, elapsed)
-            else:
-                message, verdict = None, self.game.conclude(self.session)
-        if verdict is not None:
-            self._save(verdict)
-            return self._step("verdict", verdict=_public_verdict(verdict))
-        if self.session.answer_count == 3 and "rafale" not in self.session.minijeux:
-            self.session.minijeux["rafale"] = []
-            self.rafale, self.next_line = list(tirer_rafale()), message
-            return self._step("rafale", intro=RAFALE_INTRO, message=f"{self.rafale[0]} ?")
-        return self._step("question", message=message)
-
-    def _save(self, verdict: Verdict) -> None:
-        try:
-            save_game(self.session, verdict, self.game.last_session_signals,
-                      llm_labels=self.game.last_llm_labels,
-                      content_judge=self.game.last_content_judge)
-        except Exception as error:
-            log_error("sauvegarde de la partie web", error)
-
-
-def _timed(answer: str, raw: str, elapsed: float) -> dict:
-    """Saisie de mini-jeu, au même format que le terminal ; vide = abstention."""
-    return {
-        "reponse": answer,
-        "secondes": round(elapsed, 2) if answer else None,
-        "lignes": raw.count("\n") + 1,
-    }
-
-
-def _public_verdict(verdict: Verdict) -> dict:
-    doubts = dict.fromkeys(d for d in (verdict.explanation, verdict.uncertainty) if d)
-    return {
-        "label": verdict.label,
-        "pourcentage": verdict.suspicion_percent,
-        "certitude": verdict.certainty,
-        "conclusion": verdict.conclusion,
-        "preuves": list(verdict.evidence),
-        "contre_preuves": list(verdict.counter_evidence),
-        "doutes": list(doubts),
-        "changement": verdict.what_would_change_my_mind,
-    }
 
 
 class Cle(BaseModel):
@@ -196,7 +58,7 @@ def create_app(
     key_check: Callable[..., list[str] | bool | None] = check_key,
     public: bool = False,
 ) -> FastAPI:
-    games: dict[str, Partie] = {}
+    parties = Parties(brain_factory, clock)
     registry = Lock()
 
     @asynccontextmanager
@@ -215,12 +77,9 @@ def create_app(
             return JSONResponse({"detail": "Origine refusée."}, status_code=403)
         return await call_next(request)
 
-    def find(identifier: str) -> Partie:
-        partie = games.get(identifier)
-        if partie is None:
-            raise HTTPException(404, "Partie inconnue ou expirée.")
-        partie.touched = clock()
-        return partie
+    @app.exception_handler(Refus)
+    async def refused(_: Request, refus: Refus):
+        return JSONResponse({"detail": refus.detail}, status_code=refus.status_code)
 
     @app.get("/api/cle")
     def key_present() -> dict:
@@ -257,41 +116,19 @@ def create_app(
 
     @app.post("/api/partie")
     def new_game() -> dict:
-        partie = Partie(brain_factory(), clock)
-        identifier = secrets.token_urlsafe(18)
-        with registry:
-            for key, other in list(games.items()):
-                if clock() - other.touched > GAME_LIFETIME:
-                    del games[key]
-            while len(games) >= MAX_GAMES:
-                del games[min(games, key=lambda k: games[k].touched)]
-            games[identifier] = partie
-        return partie.view(id=identifier, devise=partie.devise)
+        return parties.new()
 
     @app.get("/api/partie/{identifier}")
     def resume(identifier: str) -> dict:
-        partie = find(identifier)
-        with partie.lock:
-            return partie.resume()
+        return parties.resume(identifier)
 
     @app.post("/api/partie/{identifier}/pret")
     def ready(identifier: str) -> dict:
-        partie = find(identifier)
-        with partie.lock:
-            return partie.ready()
+        return parties.ready(identifier)
 
     @app.post("/api/partie/{identifier}/envoi")
     def send(identifier: str, envoi: Envoi) -> dict:
-        partie = find(identifier)
-        with partie.lock:
-            if envoi.numero != partie.numero:
-                # Réponse perdue en route : le même envoi rend le même résultat.
-                if partie.last and partie.last[:2] == (envoi.numero, envoi.texte):
-                    return partie.last[2]
-                raise HTTPException(409, "Cette réponse est déjà enregistrée.")
-            reply = partie.send(envoi.texte)
-            partie.last = (envoi.numero, envoi.texte, reply)
-            return reply
+        return parties.send(identifier, envoi.numero, envoi.texte)
 
     @app.get("/{path:path}")
     def site(path: str) -> FileResponse:

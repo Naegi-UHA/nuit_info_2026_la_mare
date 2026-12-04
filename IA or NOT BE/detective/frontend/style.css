@@ -280,7 +280,7 @@
 .det-zone { padding: 0 20px; }
 .det-form, .det-actions { display: flex; gap: 10px; align-items: flex-end; }
 .det-actions { justify-content: center; flex-wrap: wrap; }
-.det-input, .det-select {
+.det-input {
   min-width: 0;
   padding: 12px 15px;
   border: 1px solid rgba(207, 169, 95, .5);
@@ -293,13 +293,30 @@
   transition: border-color .18s ease-out, box-shadow .18s ease-out;
 }
 .det-input { flex: 1; resize: none; }
-.det-input:focus, .det-select:focus { outline: 2px solid transparent; border-color: var(--gilt-light); box-shadow: 0 0 0 3px rgba(244, 223, 164, .28); }
+.det-input:focus { outline: 2px solid transparent; border-color: var(--gilt-light); box-shadow: 0 0 0 3px rgba(244, 223, 164, .28); }
 .det-input::placeholder { color: rgba(239, 232, 218, .5); }
-.det-select { font-size: 14px; background: var(--wine); }
 .det-keyform { flex-wrap: wrap; align-items: center; }
-.det-keyform .det-input { flex: 1 1 calc(100% - 150px); }
-.det-keyform .det-select { order: 2; flex: 1 1 220px; }
-.det-keyform .det-ghost { order: 3; }
+.det-keyform .det-input { flex: 1 1 100%; }
+.det-keyform .det-button[type="submit"] { flex: 1 1 140px; }
+.det-chips { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.det-chip { position: relative; cursor: pointer; }
+.det-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.det-chip span {
+  display: block;
+  padding: 7px 12px;
+  border: 1px solid rgba(207, 169, 95, .45);
+  border-radius: 3px;
+  background: var(--wine);
+  font-size: 13px;
+  transition: border-color .18s var(--out), background-color .18s var(--out), color .18s var(--out), transform .12s var(--out);
+}
+.det-chip:active span { transform: scale(.96); }
+.det-chip input:checked + span, .det-chip.det-guess span {
+  border-color: var(--gilt-light);
+  background: linear-gradient(180deg, var(--gilt-light), var(--gilt));
+  color: var(--ink);
+}
+.det-chip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(244, 223, 164, .5); }
 .det-found { order: 5; flex-basis: 100%; min-height: 18px; margin: 0; font-size: 13px; font-style: italic; color: var(--gilt-light); }
 
 .det-button {
@@ -417,7 +434,7 @@
 @media (max-width: 520px) {
   .det-form { flex-wrap: wrap; justify-content: flex-end; }
   .det-form .det-input { flex-basis: 100%; }
-  .det-keyform .det-select { flex-basis: 100%; }
+  .det-chip span { padding: 6px 9px; font-size: 12px; }
   .det-ticket { padding: 14px 18px 16px; }
   .det-note { font-size: 11px; padding-bottom: 8px; }
 }
