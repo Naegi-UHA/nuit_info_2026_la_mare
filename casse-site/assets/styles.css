@@ -1,5 +1,6 @@
 
 .pinguin {
+    transform: rotateY(180deg);
     z-index: 1000000;
     width: 180px;
     right: 5%;
@@ -38,12 +39,12 @@
 
 @keyframes tremble {
     0% {
-        transform: translate(0);
+        transform: translate(0) rotateY(180deg);
     }
     50% {
-        transform: translateY(-10px) rotateZ(30deg);
+        transform: translateY(-10px) rotateZ(30deg) rotateY(180deg);
     }
     100% {
-        transform: translateY(0) rotateZ(0);
+        transform: translateY(0) rotateZ(0) rotateY(180deg);
     }
 }
