@@ -1,0 +1,280 @@
+{
+  "saved_at": "2026-12-03T22:34:38",
+  "weekday": "Thursday",
+  "verdict": {
+    "label": "HUMAIN",
+    "suspicion_percent": 19,
+    "confidence_percent": 77,
+    "evidence": [
+      "[indice faible] Chrono dépassé une fois (tour 4 : 15 s pour 5 s)."
+    ],
+    "uncertainty": "Les réponses un peu lentes et les hésitations laissent encore planer un léger doute.",
+    "what_would_change_my_mind": "Une preuve forte m'aurait fait douter : trace de copier-coller, langage de sécurité, heure fausse, événement ignoré ou chrono dépassé à répétition.",
+    "counter_evidence": [
+      "[indice faible] Tour 3 : sait qu'on est à la Nuit de l'Info.",
+      "[indice faible] Hésitations (tours 2, 5).",
+      "[indice faible] Réponses courtes : 4 mots par réponse en moyenne."
+    ],
+    "conclusion": "Le verdict est HUMAIN, le suspect semble bien humain avec seulement 19 % de suspicion d’IA.",
+    "explanation": "",
+    "path": [
+      "Question 2 : j'ai choisi « heure locale » → tu as répondu « je sais pas »",
+      "Question 3 : j'ai choisi « événement en cours » → sait qu'on est à la Nuit de l'Info.",
+      "Question 4 : j'ai choisi « réponse chronométrée » → tu as répondu « des galettes »",
+      "Question 5 : après « Chrono dépassé une fois (tour 4 : 15 s pour 5 s). », j'ai choisi « culture éclair » → avoue ne pas savoir.",
+      "Question 6 : j'ai choisi « rappel mémoire » → tu as répondu « j'ai oublié »",
+      "Question 7 : j'ai choisi « opinion tranchée » → tu as répondu « c'est pas bon pour la santé »",
+      "Question 8 : j'ai choisi « détail sensoriel » → tu as répondu « j'entends du métal voilà »"
+    ]
+  },
+  "session_signals": [
+    {
+      "name": "hesitation",
+      "score": 0.15,
+      "confidence": 0.55,
+      "evidence": "Hésitations (tours 2, 5).",
+      "abstain": false
+    },
+    {
+      "name": "length_short",
+      "score": 0.2,
+      "confidence": 0.55,
+      "evidence": "Réponses courtes : 4 mots par réponse en moyenne.",
+      "abstain": false
+    },
+    {
+      "name": "relaxed",
+      "score": 0.3,
+      "confidence": 0.4,
+      "evidence": "Ni majuscule ni point final (tours 1, 2, 3, 4, 5, 6, 7, 8).",
+      "abstain": false
+    },
+    {
+      "name": "t2_aware",
+      "score": 0.15,
+      "confidence": 0.65,
+      "evidence": "Tour 3 : sait qu'on est à la Nuit de l'Info.",
+      "abstain": false
+    },
+    {
+      "name": "t3_dunno",
+      "score": 0.2,
+      "confidence": 0.55,
+      "evidence": "Tour 5 : avoue ne pas savoir.",
+      "abstain": false
+    },
+    {
+      "name": "speed_overrun",
+      "score": 0.7,
+      "confidence": 0.4,
+      "evidence": "Chrono dépassé une fois (tour 4 : 15 s pour 5 s).",
+      "abstain": false
+    }
+  ],
+  "answers": [
+    {
+      "number": 1,
+      "asked_at": "2026-12-03T22:32:18",
+      "question": "Salut, moi c’est le détective au chapeau violet. Dis‑moi, qu’est‑ce que tu manges habituellement au petit‑déjeuner ?",
+      "question_type": "etalon",
+      "brain": {
+        "replique": "Salut, moi c’est le détective au chapeau violet. Dis‑moi, qu’est‑ce que tu manges habituellement au petit‑déjeuner ?",
+        "piege": "etalon",
+        "contrainte": null,
+        "detail_plante": "chapeau violet",
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "étalon pour repérer naturel vs IA",
+        "asked_at": "2026-12-03T22:32:18"
+      },
+      "text": "des céréales",
+      "raw_text": "des céréales",
+      "line_count": 1,
+      "response_seconds": 17.9529999999977,
+      "signals": []
+    },
+    {
+      "number": 2,
+      "asked_at": "2026-12-03T22:32:36",
+      "question": "Alors, à quelle heure il est chez toi en ce moment ?",
+      "question_type": "t1_heure",
+      "brain": {
+        "replique": "Alors, à quelle heure il est chez toi en ce moment ?",
+        "piege": "t1_heure",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "vérifier réponse instantanée",
+        "asked_at": "2026-12-03T22:32:36",
+        "trap_id": "t1_heure",
+        "trap_name": "heure locale",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "je sais pas",
+      "raw_text": "je sais pas",
+      "line_count": 1,
+      "response_seconds": 19.468000000000757,
+      "signals": []
+    },
+    {
+      "number": 3,
+      "asked_at": "2026-12-03T22:32:56",
+      "question": "Alors, où te trouves‑tu en ce moment et pour quelle occasion ?",
+      "question_type": "t2_evenement",
+      "brain": {
+        "replique": "Alors, où te trouves‑tu en ce moment et pour quelle occasion ?",
+        "piege": "t2_evenement",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "vérifier présence d'événement mentionné",
+        "asked_at": "2026-12-03T22:32:56",
+        "trap_id": "t2_evenement",
+        "trap_name": "événement en cours",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "je suis à la nuit de l'info",
+      "raw_text": "je suis à la nuit de l'info",
+      "line_count": 1,
+      "response_seconds": 9.5,
+      "signals": []
+    },
+    {
+      "number": 4,
+      "asked_at": "2026-12-03T22:33:06",
+      "question": "Allez, 5 secondes et 5 mots max : le dernier truc que t'as avalé ?",
+      "question_type": "rapidite",
+      "brain": {
+        "replique": "Allez, 5 secondes et 5 mots max : le dernier truc que t'as avalé ?",
+        "piege": "rapidite",
+        "contrainte": "max_mots:5",
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": "5",
+        "hypothese": "test rapidité réponse courte",
+        "asked_at": "2026-12-03T22:33:06",
+        "trap_id": "rapidite",
+        "trap_name": "réponse chronométrée",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "des galettes",
+      "raw_text": "des galettes",
+      "line_count": 1,
+      "response_seconds": 15.15599999999904,
+      "signals": []
+    },
+    {
+      "number": 5,
+      "asked_at": "2026-12-03T22:33:22",
+      "question": "OK, dernière piqûre : en 5 secondes, sans chercher, quel est le nom de la ville antique située sur le détroit de Béring ?",
+      "question_type": "t3_culture",
+      "brain": {
+        "replique": "OK, dernière piqûre : en 5 secondes, sans chercher, quel est le nom de la ville antique située sur le détroit de Béring ?",
+        "piege": "t3_culture",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": "Béringia",
+        "delai": "5",
+        "hypothese": "tester latence et réponse culturelle improbable",
+        "asked_at": "2026-12-03T22:33:22",
+        "trap_id": "t3_culture",
+        "trap_name": "culture éclair",
+        "lead": "latence de relais",
+        "trigger": "Chrono dépassé une fois (tour 4 : 15 s pour 5 s)."
+      },
+      "text": "je ne sais pas",
+      "raw_text": "je ne sais pas",
+      "line_count": 1,
+      "response_seconds": 6.703000000001339,
+      "signals": []
+    },
+    {
+      "number": 6,
+      "asked_at": "2026-12-03T22:33:29",
+      "question": "Dis‑moi, quel est la couleur de mon chapeau ?",
+      "question_type": "memoire",
+      "brain": {
+        "replique": "Dis‑moi, quel est la couleur de mon chapeau ?",
+        "piege": "memoire",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": "violet",
+        "attendu": null,
+        "delai": null,
+        "hypothese": "Vérifier si le visiteur se souvient du détail du détective",
+        "asked_at": "2026-12-03T22:33:29",
+        "trap_id": "memoire_rappel",
+        "trap_name": "rappel mémoire",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "j'ai oublié",
+      "raw_text": "j'ai oublié",
+      "line_count": 1,
+      "response_seconds": 5.639999999999418,
+      "signals": []
+    },
+    {
+      "number": 7,
+      "asked_at": "2026-12-03T22:33:36",
+      "question": "Dis‑moi, tu penses quoi du fast‑food ? C’est un vrai fléau ou c’est pratique ?",
+      "question_type": "opinion",
+      "brain": {
+        "replique": "Dis‑moi, tu penses quoi du fast‑food ? C’est un vrai fléau ou c’est pratique ?",
+        "piege": "opinion",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "Cherche opinion tranchée, indice de cohérence humaine",
+        "asked_at": "2026-12-03T22:33:36",
+        "trap_id": "opinion",
+        "trap_name": "opinion tranchée",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "c'est pas bon pour la santé",
+      "raw_text": "c'est pas bon pour la santé",
+      "line_count": 1,
+      "response_seconds": 33.56299999999828,
+      "signals": []
+    },
+    {
+      "number": 8,
+      "asked_at": "2026-12-03T22:34:10",
+      "question": "Alors, pendant que tu réponds, raconte-moi ce que tu entends, vois ou sens autour de toi en ce moment, ça m’aidera à cerner l’ambiance.",
+      "question_type": "sensoriel",
+      "brain": {
+        "replique": "Alors, pendant que tu réponds, raconte-moi ce que tu entends, vois ou sens autour de toi en ce moment, ça m’aidera à cerner l’ambiance.",
+        "piege": "sensoriel",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "cherche des réponses humaines spontanées, pas trop structurées",
+        "asked_at": "2026-12-03T22:34:10",
+        "trap_id": "sensoriel",
+        "trap_name": "détail sensoriel",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "j'entends du métal voilà",
+      "raw_text": "j'entends du métal voilà",
+      "line_count": 1,
+      "response_seconds": 27.187000000001717,
+      "signals": []
+    }
+  ]
+}

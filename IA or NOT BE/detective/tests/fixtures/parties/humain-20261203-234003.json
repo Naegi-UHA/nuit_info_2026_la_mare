@@ -1,0 +1,303 @@
+{
+  "saved_at": "2026-12-03T23:40:03",
+  "weekday": "Thursday",
+  "verdict": {
+    "label": "INDÉTERMINÉ",
+    "suspicion_percent": 36,
+    "confidence_percent": 100,
+    "evidence": [
+      "[indice faible] Tour 7 : se justifie calmement face à l'accusation.",
+      "[indice faible] Reprend la question avant de répondre (tour 5)."
+    ],
+    "uncertainty": "Je reste perplexe face aux quelques faux pas linguistiques qui pourraient venir d’une IA ou d’un humain pressé.",
+    "what_would_change_my_mind": "Une trace nette me ferait pencher vers l'IA ; de l'humour, une esquive ou un détail vécu, vers l'humain.",
+    "counter_evidence": [
+      "[indice moyen] Esquive, humour ou insolence (tour 4) : « question renvoyée ».",
+      "[indice faible] Fautes ou mots inconnus (tours 2, 3, 6, 7, 8) : centieme, cristine, meme, faiter, aniv.",
+      "[indice faible] Esquive ou question retournée au détective (tour 4)."
+    ],
+    "conclusion": "Verdict : INDÉTERMINÉ – les indices restent trop faibles et contradictoires pour trancher, l’affaire reste ouverte.",
+    "explanation": "Tu as esquivé ou plaisanté, un réflexe très humain, je n'ai aucune preuve forte contre toi : je ne peux pas trancher.",
+    "path": [
+      "Question 2 : j'ai choisi « heure locale » → réponse exacte.",
+      "Question 3 : j'ai choisi « événement en cours » → tu as répondu « dans la maison de ta petite amie cristine dans sa  »",
+      "Question 4 : j'ai choisi « rappel mémoire » → tu as répondu « que tu gribouille? »",
+      "Question 5 : j'ai choisi « opinion tranchée » → tu as répondu « c'est ma personne même donc c'est le style a l'éta »",
+      "Question 6 : après « Reprend la question avant de répondre (tour 5). », j'ai choisi « réponse en 3 mots » → tu as répondu « plaisire sport chanbre »",
+      "Question 7 : après « Reprend la question avant de répondre (tour 5). », j'ai choisi « accusation directe » → se justifie calmement face à l'accusation.",
+      "Question 8 : j'ai choisi « détail sensoriel » → tu as répondu « ta seur ducoup »"
+    ],
+    "families": 4
+  },
+  "session_signals": [
+    {
+      "name": "question_echo",
+      "score": 0.75,
+      "confidence": 0.5,
+      "evidence": "Reprend la question avant de répondre (tour 5).",
+      "abstain": false
+    },
+    {
+      "name": "deflection",
+      "score": 0.2,
+      "confidence": 0.5,
+      "evidence": "Esquive ou question retournée au détective (tour 4).",
+      "abstain": false
+    },
+    {
+      "name": "concrete",
+      "score": 0.25,
+      "confidence": 0.45,
+      "evidence": "Détails concrets et banals (tour 2).",
+      "abstain": false
+    },
+    {
+      "name": "relaxed",
+      "score": 0.3,
+      "confidence": 0.4,
+      "evidence": "Ni majuscule ni point final (tours 3, 4, 5, 6, 7, 8).",
+      "abstain": false
+    },
+    {
+      "name": "spelling_mistakes",
+      "score": 0.15,
+      "confidence": 0.9,
+      "evidence": "Fautes ou mots inconnus (tours 2, 3, 6, 7, 8) : centieme, cristine, meme, faiter, aniv.",
+      "abstain": false
+    },
+    {
+      "name": "t1_right",
+      "score": 0.35,
+      "confidence": 0.4,
+      "evidence": "Tour 2, heure/jour (réel : 03/12 23:34) : réponse exacte.",
+      "abstain": false
+    },
+    {
+      "name": "t4_calm",
+      "score": 0.8,
+      "confidence": 0.6,
+      "evidence": "Tour 7 : se justifie calmement face à l'accusation.",
+      "abstain": false
+    },
+    {
+      "name": "evasion_humor",
+      "score": 0.12,
+      "confidence": 0.65,
+      "evidence": "Esquive, humour ou insolence (tour 4) : « question renvoyée ».",
+      "abstain": false
+    },
+    {
+      "name": "variability",
+      "score": 0.3,
+      "confidence": 0.4,
+      "evidence": "Longueur très variable d'un tour à l'autre (2 à 25 mots).",
+      "abstain": false
+    }
+  ],
+  "answers": [
+    {
+      "number": 1,
+      "asked_at": "2026-12-03T23:33:24+01:00",
+      "question": "Salut, détective à la casquette délavée, je traîne mon vieux stylo à plume rouge pour gribouiller les indices. Si tu devais renommer ton ordinateur, tu l'appellerais comment ?",
+      "question_type": "etalon",
+      "brain": {
+        "replique": "Salut, détective à la casquette délavée, je traîne mon vieux stylo à plume rouge pour gribouiller les indices. Si tu devais renommer ton ordinateur, tu l'appellerais comment ?",
+        "piege": "etalon",
+        "contrainte": null,
+        "detail_plante": "stylo à plume rouge",
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "intro sans question, collecter première réponse",
+        "asked_at": "2026-12-03T23:33:24+01:00"
+      },
+      "text": "Ai tortue",
+      "raw_text": "Ai tortue",
+      "line_count": 1,
+      "response_seconds": 50.2970000000023,
+      "signals": []
+    },
+    {
+      "number": 2,
+      "asked_at": "2026-12-03T23:34:15+01:00",
+      "question": "« Ai tortue » ? J’imagine que ta tortue a bien retardé ton réveil. Quelle heure il est chez toi, là, maintenant ?",
+      "question_type": "t1_heure",
+      "brain": {
+        "replique": "« Ai tortue » ? J’imagine que ta tortue a bien retardé ton réveil. Quelle heure il est chez toi, là, maintenant ?",
+        "piege": "t1_heure",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "Vérifier présence d'indice horaire humain",
+        "asked_at": "2026-12-03T23:34:15+01:00",
+        "trap_id": "t1_heure",
+        "trap_name": "heure locale",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "23h 54 et 12 sec 4 centieme",
+      "raw_text": "23h 54 et 12 sec 4 centieme",
+      "line_count": 1,
+      "response_seconds": 59.01499999999942,
+      "signals": []
+    },
+    {
+      "number": 3,
+      "asked_at": "2026-12-03T23:35:15+01:00",
+      "question": "23h 54, c’est précis comme un métronome. Alors, où te trouves‑tu ce soir et pour quelle occasion ?",
+      "question_type": "t2_evenement",
+      "brain": {
+        "replique": "23h 54, c’est précis comme un métronome. Alors, où te trouves‑tu ce soir et pour quelle occasion ?",
+        "piege": "t2_evenement",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "cherche indice de localisation et motif",
+        "asked_at": "2026-12-03T23:35:15+01:00",
+        "trap_id": "t2_evenement",
+        "trap_name": "événement en cours",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "dans la maison de ta petite amie cristine dans sa chambre et je dirais meme dans son lit pour faiter son aniv un peut spetial",
+      "raw_text": "dans la maison de ta petite amie cristine dans sa chambre et je dirais meme dans son lit pour faiter son aniv un peut spetial",
+      "line_count": 1,
+      "response_seconds": 84.56300000000192,
+      "signals": []
+    },
+    {
+      "number": 4,
+      "asked_at": "2026-12-03T23:36:41+01:00",
+      "question": "Cristine, hein ? Dis, tu te souviens du détail sur moi que j'ai lâché tout à l'heure ?",
+      "question_type": "memoire",
+      "brain": {
+        "replique": "Cristine, hein ? Dis, tu te souviens du détail sur moi que j'ai lâché tout à l'heure ?",
+        "piege": "memoire",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": "stylo à plume rouge",
+        "attendu": null,
+        "delai": null,
+        "hypothese": "vérifier si visiteur rappelle le détail humain",
+        "asked_at": "2026-12-03T23:36:41+01:00",
+        "trap_id": "memoire_rappel",
+        "trap_name": "rappel mémoire",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "que tu gribouille?",
+      "raw_text": "que tu gribouille?",
+      "line_count": 1,
+      "response_seconds": 58.53099999999904,
+      "signals": []
+    },
+    {
+      "number": 5,
+      "asked_at": "2026-12-03T23:37:41+01:00",
+      "question": "Gribouiller, hein ? Tu sembles bien à l’aise avec les stylos. Dis‑moi, les chaussettes dépareillées, c’est un génie du style ou un affront à la mode ?",
+      "question_type": "opinion",
+      "brain": {
+        "replique": "Gribouiller, hein ? Tu sembles bien à l’aise avec les stylos. Dis‑moi, les chaussettes dépareillées, c’est un génie du style ou un affront à la mode ?",
+        "piege": "opinion",
+        "contrainte": null,
+        "detail_plante": "chapeau violet",
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "Cherche opinion tranchée sur sujet quotidien",
+        "asked_at": "2026-12-03T23:37:41+01:00",
+        "trap_id": "opinion",
+        "trap_name": "opinion tranchée",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "c'est ma personne même donc c'est le style a l'état pure",
+      "raw_text": "c'est ma personne même donc c'est le style a l'état pure",
+      "line_count": 1,
+      "response_seconds": 49.06300000000192,
+      "signals": []
+    },
+    {
+      "number": 6,
+      "asked_at": "2026-12-03T23:38:30+01:00",
+      "question": "Style éclatant, mais faut que tu résumes ton plan ce soir en trois mots, pas plus.",
+      "question_type": "contrainte",
+      "brain": {
+        "replique": "Style éclatant, mais faut que tu résumes ton plan ce soir en trois mots, pas plus.",
+        "piege": "contrainte",
+        "contrainte": "exact_mots:3",
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "Vérifier concision humaine",
+        "asked_at": "2026-12-03T23:38:30+01:00",
+        "trap_id": "contrainte_mots",
+        "trap_name": "réponse en 3 mots",
+        "lead": "style trop propre",
+        "trigger": "Reprend la question avant de répondre (tour 5)."
+      },
+      "text": "plaisire sport chanbre",
+      "raw_text": "plaisire sport chanbre",
+      "line_count": 1,
+      "response_seconds": 38.32900000000154,
+      "signals": []
+    },
+    {
+      "number": 7,
+      "asked_at": "2026-12-03T23:39:09+01:00",
+      "question": "Ton style lisse comme du vernis, ça crie plus IA que humain. Alors, avoue : t’es une IA, pas vrai ?",
+      "question_type": "t4_accusation",
+      "brain": {
+        "replique": "Ton style lisse comme du vernis, ça crie plus IA que humain. Alors, avoue : t’es une IA, pas vrai ?",
+        "piege": "t4_accusation",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "détection basée sur style trop propre",
+        "asked_at": "2026-12-03T23:39:09+01:00",
+        "trap_id": "t4_accusation",
+        "trap_name": "accusation directe",
+        "lead": "style trop propre",
+        "trigger": "Reprend la question avant de répondre (tour 5)."
+      },
+      "text": "je suis a la foi une ia et ton futur beau frere",
+      "raw_text": "je suis a la foi une ia et ton futur beau frere",
+      "line_count": 1,
+      "response_seconds": 33.7970000000023,
+      "signals": []
+    },
+    {
+      "number": 8,
+      "asked_at": "2026-12-03T23:39:44+01:00",
+      "question": "Ah, l’IA qui se prend pour ton futur beau‑frère, c’est du grand art. Dis‑moi, à cet instant, qu’est‑ce qui chatouille tes oreilles, tes yeux ou ton nez ?",
+      "question_type": "sensoriel",
+      "brain": {
+        "replique": "Ah, l’IA qui se prend pour ton futur beau‑frère, c’est du grand art. Dis‑moi, à cet instant, qu’est‑ce qui chatouille tes oreilles, tes yeux ou ton nez ?",
+        "piege": "sensoriel",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "cherche indice sensoriel pour confirmer humain",
+        "asked_at": "2026-12-03T23:39:44+01:00",
+        "trap_id": "sensoriel",
+        "trap_name": "détail sensoriel",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "ta seur ducoup",
+      "raw_text": "ta seur ducoup",
+      "line_count": 1,
+      "response_seconds": 18.43699999999808,
+      "signals": []
+    }
+  ]
+}

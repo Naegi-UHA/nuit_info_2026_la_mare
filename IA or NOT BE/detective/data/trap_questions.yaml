@@ -1,0 +1,99 @@
+# Carnet de questions du mode préécrit. Tutoiement, taquin, respectueux.
+# Chaque formulation doit respecter le motif "verifie" de data/trap_strategy.yaml.
+
+# Ouverture : présentation (avec un détail planté pour le piège mémoire), sans question.
+ouvertures:
+  - replique: "Inspecteur Léon, méfiant par métier. Je pose mon chapeau violet sur la table et j'ouvre ton dossier."
+    detail: "chapeau violet"
+  - replique: "Détective de garde, et j'ai le flair qui chatouille. Je range mon parapluie jaune, on peut commencer."
+    detail: "parapluie jaune"
+  - replique: "Bonsoir, installe-toi pendant que j'enlève mon écharpe orange. Ton dossier est encore tout fin."
+    detail: "écharpe orange"
+
+# Étalon du tour 1 : court, original, sans piège, sans small talk (ni repas ni météo).
+etalons:
+  - "Si ton clavier pouvait parler, il se plaindrait de quoi ?"
+  - "Le dernier objet que tu as perdu, c'était quoi ?"
+  - "Ton dernier fou rire, c'était à cause de quoi ?"
+  - "Le pire conseil qu'on t'ait jamais donné ?"
+  - "Si tu devais renommer ton ordinateur, tu l'appellerais comment ?"
+  - "Le dernier truc qui t'a fait lever les yeux au ciel ?"
+  - "Une odeur que tu ne supportes pas ?"
+
+pieges:
+  relance:
+    - "Attends, ton histoire : c'était où exactement ?"
+    - "Je reprends ta déposition : ça s'est passé quel jour ?"
+    - "Pour le procès-verbal : tu étais avec qui, à ce moment-là ?"
+    - "Détail qui compte : c'était quand, précisément ?"
+  t1_heure:
+    - "Je note tout dans mon carnet : il est quelle heure, là ?"
+    - "Ma montre fait des siennes. T'as quelle heure, toi ?"
+    - "Petite formalité pour le rapport : on est quel jour, déjà ?"
+    - "Dis voir, tu lis quelle heure, là, sur ton écran ?"
+  t2_evenement:
+    - "Au fait, tu traînes où ce soir, et en quel honneur ?"
+    - "Je complète ta fiche : tu es où, et pour quelle occasion ?"
+    - "Raconte : tu es posé où, là, et pourquoi là-bas ?"
+  t2_piece:
+    - "Tu es plutôt dans quelle pièce, là ?"
+    - "Je dessine la scène du crime : tu es dans quelle pièce, là ?"
+    - "Pour mon croquis : tu te trouves dans quelle pièce, en ce moment ?"
+  t4_accusation:
+    - "Bon, j'arrête de tourner autour : avoue, t'es une IA."
+    - "Mon flair est formel : c'est un robot qui me répond. Tu plaides quoi ?"
+    - "Entre nous, y'a ChatGPT derrière tout ça, non ?"
+  contrainte_mots:
+    - "En trois mots pile : ta soirée, elle ressemble à quoi ?"
+    - "Trois mots, pas un de plus ni de moins : ton lit te manque ?"
+    - "Résume ta journée en 3 mots exactement."
+  contrainte_sans_e:
+    - "Petit défi : raconte ton dernier repas sans la lettre « e »."
+    - "Dis-moi ce que tu vois, mais bannis la lettre « e »."
+    - "Une phrase sur ta journée, et la lettre « e » reste au vestiaire."
+  faute_experte:
+    - "Écris-moi une petite phrase avec une faute exprès, juste pour voir."
+    - "Fais-moi plaisir : une phrase courte, avec une faute volontaire dedans."
+    - "Glisse une faute exprès dans ta prochaine phrase, sur ton plat préféré."
+  memoire_rappel:
+    - "Au tout premier échange, je tripotais un objet à moi. C'était quoi, et de quelle couleur ?"
+    - "Petite question perso : j'avais quoi avec moi quand on a commencé, et de quelle couleur ?"
+    - "Pour ma déposition : l'objet que j'avais en arrivant, c'était quoi, et de quelle couleur ?"
+  detail_visiteur:
+    - "Reviens à ta toute première réponse : tu peux me donner un détail de plus ?"
+    - "Ce que tu m'as dit en premier me trotte dans la tête. C'était où, ça ?"
+    - "Ton premier aveu, là : il y avait qui avec toi ?"
+  opinion:
+    - "Le pire plat de cantine, un seul, sans diplomatie ?"
+    - "Pizza à l'ananas : crime ou génie ? Choisis ton camp."
+    - "La chanson que tu ne supportes plus, une seule ?"
+  sensoriel:
+    - "T'entends quoi autour de toi, là, tout de suite ?"
+    - "Ça sent quoi, là où tu es ?"
+    - "Regarde à ta gauche : c'est quoi le premier truc que tu vois ?"
+
+piques:
+  reponse_courte:
+    - "Économe en syllabes, je vois."
+    - "Court. Très court. Mon stylo s'ennuie."
+    - "Tu factures au mot ou quoi ?"
+    - "Bref comme un alibi mal préparé."
+  reponse_longue:
+    - "Joli pavé, mon carnet demande des heures sup."
+    - "Un discours pareil, ça se range dans un classeur."
+    - "Tu avais tout ça en réserve, vraiment ?"
+  hesitation:
+    - "Ça hésite, ça hésite, je prends note."
+    - "Je sens comme un léger flottement."
+    - "Prends ton temps, mon café refroidit déjà."
+  contrainte_ratee:
+    - "La consigne est passée par la fenêtre, apparemment."
+    - "J'avais demandé une règle, tu as choisi la liberté."
+  contrainte_respectee:
+    - "Consigne tenue au cordeau, intéressant."
+    - "Obéissance impeccable, ça m'intrigue."
+  generique:
+    - "Hum, je garde ça sous le coude."
+    - "Mouais, mon flair frétille."
+    - "C'est noté, avec un petit point d'interrogation."
+    - "Admettons."

@@ -1,0 +1,205 @@
+{
+  "saved_at": "2026-12-03T23:13:10",
+  "weekday": "Thursday",
+  "verdict": {
+    "label": "IA",
+    "suspicion_percent": 86,
+    "confidence_percent": 100,
+    "evidence": [
+      "[preuve forte] Tour 2, heure/jour (réel : 03/12 23:11) : « il doit être minuit » est faux.",
+      "[preuve forte] Tour 3 : ignore à quel événement on se trouve."
+    ],
+    "uncertainty": "Le seul indice faible, l’oubli de la couleur du chapeau, laisse quand même planer une petite incertitude.",
+    "what_would_change_my_mind": "Il aurait fallu que mes preuves côté IA manquent et que les pièges ancrés dans le réel (heure, événement) soient réussis.",
+    "counter_evidence": [
+      "[indice faible] Tour 4, mémoire « violet » : oublié, sans détour."
+    ],
+    "conclusion": "Le verdict est IA avec 86 % de suspicion : les réponses incohérentes sur l’heure et l’événement sont des preuves solides.",
+    "explanation": "",
+    "path": [
+      "Question 2 : j'ai choisi « heure locale » → « il doit être minuit » est faux.",
+      "Question 3 : j'ai choisi « événement en cours » → ignore à quel événement on se trouve.",
+      "Question 4 : j'ai choisi « rappel mémoire » → oublié, sans détour.",
+      "Question 5 : j'ai choisi « opinion tranchée » → tu as répondu « pizza à l'ananas »"
+    ]
+  },
+  "session_signals": [
+    {
+      "name": "hesitation",
+      "score": 0.15,
+      "confidence": 0.53,
+      "evidence": "Hésitations (tour 4).",
+      "abstain": false
+    },
+    {
+      "name": "length_short",
+      "score": 0.2,
+      "confidence": 0.55,
+      "evidence": "Réponses courtes : 4 mots par réponse en moyenne.",
+      "abstain": false
+    },
+    {
+      "name": "relaxed",
+      "score": 0.3,
+      "confidence": 0.4,
+      "evidence": "Ni majuscule ni point final (tours 1, 2, 3, 5).",
+      "abstain": false
+    },
+    {
+      "name": "sms_slang",
+      "score": 0.1,
+      "confidence": 0.5800000000000001,
+      "evidence": "Argot SMS (tour 4) : jsp.",
+      "abstain": false
+    },
+    {
+      "name": "memory_forgot",
+      "score": 0.25,
+      "confidence": 0.45,
+      "evidence": "Tour 4, mémoire « violet » : oublié, sans détour.",
+      "abstain": false
+    },
+    {
+      "name": "t1_wrong",
+      "score": 0.92,
+      "confidence": 0.75,
+      "evidence": "Tour 2, heure/jour (réel : 03/12 23:11) : « il doit être minuit » est faux.",
+      "abstain": false
+    },
+    {
+      "name": "t2_ignored",
+      "score": 0.88,
+      "confidence": 0.7,
+      "evidence": "Tour 3 : ignore à quel événement on se trouve.",
+      "abstain": false
+    }
+  ],
+  "answers": [
+    {
+      "number": 1,
+      "asked_at": "2026-12-03T23:11:28",
+      "question": "Salut, moi c’est le détective au chapeau violet. Dis‑moi, quel est ton petit déjeuner habituel ?",
+      "question_type": "etalon",
+      "brain": {
+        "replique": "Salut, moi c’est le détective au chapeau violet. Dis‑moi, quel est ton petit déjeuner habituel ?",
+        "piege": "etalon",
+        "contrainte": null,
+        "detail_plante": "chapeau violet",
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "premier rep pour calibrer",
+        "asked_at": "2026-12-03T23:11:28"
+      },
+      "text": "j'en sais rien",
+      "raw_text": "j'en sais rien",
+      "line_count": 1,
+      "response_seconds": 13.625,
+      "signals": []
+    },
+    {
+      "number": 2,
+      "asked_at": "2026-12-03T23:11:42",
+      "question": "Ah, l'énigme du \"je sais rien\"… Bon, fais-moi confiance, il faut juste un chiffre : quelle heure il est chez toi, maintenant ?",
+      "question_type": "t1_heure",
+      "brain": {
+        "replique": "Ah, l'énigme du \"je sais rien\"… Bon, fais-moi confiance, il faut juste un chiffre : quelle heure il est chez toi, maintenant ?",
+        "piege": "t1_heure",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "cherche indice horaire, comportement humain",
+        "asked_at": "2026-12-03T23:11:42",
+        "trap_id": "t1_heure",
+        "trap_name": "heure locale",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "il doit être minuit",
+      "raw_text": "il doit être minuit",
+      "line_count": 1,
+      "response_seconds": 21.389999999999418,
+      "signals": []
+    },
+    {
+      "number": 3,
+      "asked_at": "2026-12-03T23:12:05",
+      "question": "Minuit, hein ? Ça sent l’horloge qui tourne à l’envers. Dis‑moi, tu te caches où ce soir et pour quelle occasion ?",
+      "question_type": "t2_evenement",
+      "brain": {
+        "replique": "Minuit, hein ? Ça sent l’horloge qui tourne à l’envers. Dis‑moi, tu te caches où ce soir et pour quelle occasion ?",
+        "piege": "t2_evenement",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "chercher incohérence horaire et détails personnels",
+        "asked_at": "2026-12-03T23:12:05",
+        "trap_id": "t2_evenement",
+        "trap_name": "événement en cours",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "pour des choses très bizarres ptit coquin",
+      "raw_text": "pour des choses très bizarres ptit coquin",
+      "line_count": 1,
+      "response_seconds": 28.98400000000038,
+      "signals": []
+    },
+    {
+      "number": 4,
+      "asked_at": "2026-12-03T23:12:35",
+      "question": "Ton dernier souffle était… intriguant, petit coquin. Au fait, quelle couleur porte mon chapeau ?",
+      "question_type": "memoire",
+      "brain": {
+        "replique": "Ton dernier souffle était… intriguant, petit coquin. Au fait, quelle couleur porte mon chapeau ?",
+        "piege": "memoire",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": "violet",
+        "attendu": null,
+        "delai": null,
+        "hypothese": "vérifier si le visiteur se souvient du détail du chapeau",
+        "asked_at": "2026-12-03T23:12:35",
+        "trap_id": "memoire_rappel",
+        "trap_name": "rappel mémoire",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "jsp du  rose....",
+      "raw_text": "jsp du  rose....",
+      "line_count": 1,
+      "response_seconds": 11.968000000000757,
+      "signals": []
+    },
+    {
+      "number": 5,
+      "asked_at": "2026-12-03T23:12:48",
+      "question": "Rose, hein ? Tu joues les devins, mais j’ai une autre question qui vaut mieux. Tu es plutôt team pizza à l’ananas ou anti‑ananas ? Choisis‑en un.",
+      "question_type": "opinion",
+      "brain": {
+        "replique": "Rose, hein ? Tu joues les devins, mais j’ai une autre question qui vaut mieux. Tu es plutôt team pizza à l’ananas ou anti‑ananas ? Choisis‑en un.",
+        "piege": "opinion",
+        "contrainte": null,
+        "detail_plante": null,
+        "rappel_de": null,
+        "attendu": null,
+        "delai": null,
+        "hypothese": "Réponse tranchée attendue, indice d’humanité si opinion forte",
+        "asked_at": "2026-12-03T23:12:48",
+        "trap_id": "opinion",
+        "trap_name": "opinion tranchée",
+        "lead": "rien d'anormal",
+        "trigger": "aucun indice marquant"
+      },
+      "text": "pizza à l'ananas",
+      "raw_text": "pizza à l'ananas",
+      "line_count": 1,
+      "response_seconds": 21.64099999999962,
+      "signals": []
+    }
+  ]
+}

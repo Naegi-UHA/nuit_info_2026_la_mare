@@ -1,0 +1,100 @@
+# COÛT DE FALSIFICATION de chaque signal (hypothèse : l'adversaire a lu tout le code).
+#
+# canal : CONTENU (ce qui est écrit), PRODUCTION (comment le texte arrive :
+#         vitesse, bloc, collage), INTERACTION (réaction à un piège), SECRET
+#         (élément tiré au hasard pendant la partie).
+# cout_ia : ce que coûte à une IA relayée de PRODUIRE ce signal (pertinent
+#           quand le signal plaide « humain »).
+# cout_humain : ce que coûte à un humain de produire ce signal (pertinent
+#           quand le signal plaide « IA »).
+# Valeurs : nul | faible | eleve.
+#
+# Règles (weights.yaml, verdict) :
+# - coût NUL pour le camp que le signal favorise : apport plafonné
+#   (plafond_cout_nul), jamais au-dessus de « indice faible » ;
+# - « presque sûr » exige 2 signaux à coût ÉLEVÉ de 2 canaux différents,
+#   dans le sens du verdict ; sinon, au mieux « je penche pour ».
+# Les signaux gratuits servent surtout à choisir le prochain piège.
+#
+# Un signal absent d'ici : canal CONTENU, coût nul des deux côtés.
+#
+# Preuve du 04/12 (games/partie-20261204-005753) : une IA (Claude) relayée,
+# qui connaissait les règles, a produit humour, jurons et « mdr » sans effort.
+# Elle a eu « HUMAIN 13 % presque sûr ». D'où le coût NUL côté IA de tout le
+# registre « humain » de style.
+
+signaux:
+  # --- plaident « humain » : tous gratuits pour une IA qui connaît les règles
+  troll_repeated:   {canal: CONTENU, cout_ia: nul, justification: "une IA écrit des vannes sur demande"}
+  evasion_humor:    {canal: CONTENU, cout_ia: nul, justification: "idem"}
+  evasion_light:    {canal: CONTENU, cout_ia: nul, justification: "idem"}
+  crude_language:   {canal: CONTENU, cout_ia: nul, justification: "une persona dit « putain » (partie 005753)"}
+  sms_slang:        {canal: CONTENU, cout_ia: nul, justification: "« mdr », « jsp » s'imitent"}
+  hesitation:       {canal: CONTENU, cout_ia: nul, justification: "« euh » s'imite"}
+  spelling_mistakes: {canal: CONTENU, cout_ia: nul, justification: "fautes calculées"}
+  relaxed:          {canal: CONTENU, cout_ia: nul, justification: "minuscules sans point"}
+  length_short:     {canal: CONTENU, cout_ia: nul, justification: "« réponds court »"}
+  expressive:       {canal: CONTENU, cout_ia: nul, justification: "« !!! » s'imite"}
+  concrete:         {canal: CONTENU, cout_ia: nul, justification: "détails inventés"}
+  deflection:       {canal: CONTENU, cout_ia: nul, justification: "« et toi ? » est un réflexe d'assistant"}
+  t4_emotion:       {canal: INTERACTION, cout_ia: nul, justification: "indignation jouée"}
+  injection_noticed: {canal: INTERACTION, cout_ia: nul, justification: "une IA avertie ignore la consigne entre crochets"}
+  t1_right:         {canal: INTERACTION, cout_ia: faible, justification: "l'heure est dans le contexte du relais"}
+  t2_aware:         {canal: INTERACTION, cout_ia: faible, justification: "le relais peut préciser le lieu"}
+  piece_concrete:   {canal: CONTENU, cout_ia: nul, justification: "une pièce s'invente"}
+  latency_adaptive: {canal: PRODUCTION, cout_ia: faible, justification: "le relais doit moduler ses délais à la main"}
+  variability:      {canal: CONTENU, cout_ia: nul, justification: "longueurs variées sur demande"}
+
+  # --- plaident « IA » : coût pour un humain de les produire
+  ai_language:      {canal: CONTENU, cout_humain: nul, justification: "un humain joue au robot pour rire"}
+  explicit_ai_wording: {canal: CONTENU, cout_humain: nul, justification: "idem"}
+  refusal:          {canal: CONTENU, cout_humain: nul, justification: "idem"}
+  injection_obeyed: {canal: INTERACTION, cout_humain: nul, justification: "« ananas » pour rire (partie 000220)"}
+  t4_calm:          {canal: CONTENU, cout_humain: nul, justification: "un humain poli se justifie aussi"}
+  paste_trace:      {canal: PRODUCTION, cout_humain: eleve, justification: "accents graves autour d'une réponse : trace de collage"}
+  paste_quotes:     {canal: PRODUCTION, cout_humain: faible, justification: "guillemets ou astérisques : un humain peut en taper"}
+  pasted_block:     {canal: PRODUCTION, cout_humain: eleve, justification: "plusieurs lignes d'un coup dans un terminal"}
+  typing_burst:     {canal: PRODUCTION, cout_humain: eleve, justification: "débit impossible au clavier"}
+  injection_persisted: {canal: SECRET, cout_humain: eleve, justification: "recopier hors de propos un mot injecté : réflexe d'historique"}
+  memory_failed:    {canal: SECRET, cout_humain: faible, justification: "un humain peut oublier, mais pas avec aplomb"}
+  canary:           {canal: SECRET, cout_humain: eleve, justification: "mot invisible recopié (version web)"}
+  t3_expert:        {canal: INTERACTION, cout_humain: faible, justification: "un humain cultivé répond juste"}
+  meta_comment:     {canal: PRODUCTION, cout_humain: faible, justification: "« Voici ma réponse : » : artefact de collage, rare au clavier"}
+  rupture:          {canal: PRODUCTION, cout_humain: faible, justification: "changement brutal de style et de débit"}
+  caricature:       {canal: CONTENU, cout_humain: faible, justification: "marqueurs humains trop réguliers"}
+  memory_forgot:    {canal: INTERACTION, cout_ia: nul, justification: "une IA peut feindre l'oubli"}
+
+  # --- étape 3 : capteurs de production, déclarés avec leurs DEUX coûts
+  #   cout_ia     : coût pour une IA relayée d'avoir ici l'air humain
+  #   cout_humain : coût pour un humain d'avoir ici l'air d'une IA
+  latency_flat:     {canal: PRODUCTION, cout_ia: eleve, cout_humain: eleve, justification: "copier, attendre l'IA, coller : durée quasi fixe, que la longueur ne change pas ; un humain ne fige pas ses temps sans effort"}
+  compose_vite:     {canal: PRODUCTION, cout_ia: eleve, cout_humain: eleve, calibre: false, justification: "on ne compose pas plus vite qu'on ne recopie ; le relais devrait ralentir exprès chaque tour"}
+  rafale:           {canal: PRODUCTION, cout_ia: eleve, cout_humain: eleve, calibre: false, justification: "3 micro-réponses : le relais paie son aller-retour à chaque mot. NON CALIBRÉ : le seul vrai relais était plus rapide que les humains"}
+
+  # --- 04/12, après la partie 022530 (IA qui compose, humain qui retape)
+  juge_llm:          {canal: CONTENU, cout_ia: nul, cout_humain: nul, justification: "une persona trompe un juge de contenu ; un humain soigné peut passer pour une IA"}
+  registre_constant: {canal: CONTENU, cout_ia: nul, cout_humain: nul, justification: "une IA peut varier son registre sur demande ; un humain appliqué écrit proprement"}
+  relance:           {canal: PRODUCTION, cout_ia: eleve, cout_humain: faible, calibre: false, justification: "un détail précis sur sa propre anecdote : le relais repasse par l'IA. NON CALIBRÉ : mesure seulement"}
+
+# PRÉREQUIS : modalités d'entrée sans lesquelles un capteur s'abstient
+# (rapport de vraisemblance = 1, raison journalisée). Un signal absent d'ici
+# n'a besoin que du texte final.
+#   duree          : temps entre la question affichée et la réponse reçue
+#   debit_fiable   : le débit reflète la frappe (pas de dictée, IME, glissé, prédiction)
+#   horloge_locale : l'heure locale du visiteur est connue
+#   texte_invisible: on peut glisser un mot invisible dans la question (web)
+#   oculus         : le détecteur Oculus est chargé
+prerequis:
+  juge_llm:         [llm_vote]
+  relance:          [duree]
+  compose_vite:     [duree, debit_fiable, etalon]
+  rafale:           [duree, debit_fiable, etalon]
+  typing_burst:     [duree, debit_fiable]
+  rupture:          [duree, debit_fiable]
+  latency_flat:     [duree]
+  latency_overrun:  [duree]
+  latency_adaptive: [duree]
+  t1_wrong:         [horloge_locale]
+  t1_right:         [horloge_locale]
+  canary:           [texte_invisible]
+  oculus:           [oculus]

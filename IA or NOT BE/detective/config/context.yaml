@@ -1,0 +1,26 @@
+# Contexte du jeu. Rien d'autre dans le code ne dépend d'une date.
+# Hors de la fenêtre [debut, fin], le piège « événement » n'est jamais posé :
+# il est remplacé par le piège « pièce » (valable n'importe quand).
+
+fuseau_defaut: "Europe/Paris"   # heure de référence du terminal
+
+evenement:
+  nom: "la Nuit de l'Info"
+  debut: "2026-12-03T16:30:00"  # heure locale du fuseau ci-dessous
+  fin: "2026-12-04T08:15:00"
+  fuseau: "Europe/Paris"
+  lieu: null                    # facultatif, ex. "CESI Lyon"
+  # Réponses acceptées comme « sait où il est ». Comparées sans accents ni majuscules.
+  mots_cles:
+    - "nuit de l'info"
+    - "nuit de l info"
+    - "nuit info"
+    - "ndli"
+    - "nuit de l'informatique"
+    - "hackathon"
+    - "hackaton"
+    - "ecole"
+    - "on code"
+    - "je code"
+    - "coder"
+    - "defi"

@@ -1,0 +1,2 @@
+# Tout est désormais dans requirements.txt.
+-r requirements.txt
