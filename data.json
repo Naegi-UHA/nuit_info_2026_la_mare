@@ -1,65 +1,87 @@
 [
-    {
-    "title":"Pinguoin geant en sculputre de glace",
-    "img":"Statue.png",
-    "desc":"MAgnifique realisation de la l'artiste Jean Brulebois dont le travail a du etre refait du a la sculture qui a fondu",
-    "date":"2027",
-    "category":"permanent"
-    },
-    {
-    "title":"Ancienne clée usb de 42 TO de l'ere précédante",
-    "img":"",
-    "desc":"Vestige de l'ancienne technologie ou l'on ne pouvais seulement stocker 42 TO de données sur une clée usb",
-    "date":"2027",
-    "category":"Technologie_du_passé"
-    },
-    {
-    "title":"Voiture pinguoin",
-    "img":"",
-    "desc":"Technologie de pointe d'une ère révolue ou l'on devait de déplacer sans téléportation.",
-    "date":"2030",
-    "category":"Technologie_du_passé"
-    },
-    {
-    "title":"Hologramme de Pinguoin",
-    "img":"",
-    "desc":"Volonté commerciale ayant lamentablement échoué pour faire ",
-    "date":"2031",
-    "category":"Technologie_du_passé"
-    },
-    {
-    "title":"Ordinateur quantique de 2030",
-    "img":"",
-    "desc":"Ordinnateur technologiquement dépassé apr la fantatstique tecnologie Pingouine3000",
-    "date":"",
-    "category":"Technologie_du_passé"
-    },
-    {
-    "title":"instrument de musique du inconnue",
-    "img":"",
-    "desc":"Possible utilisation pour de la création de son suposément harmonieux mais qui est en réalité un instrument de torture pour les oreilles",
-    "date":"2029",
-    "category":"Technologie_du_passé"
-    },
-    {
-    "title":"Old boite de mouchoir en papier",
-    "img":"",
-    "desc":"Servait dans un temps ancien ou les maladies becqual était existait encore",
-    "date":"2028",
-    "category":"Technologie_du_passé"
-    },
-    {
-    "title":"Stylo ayant appartenu à un pinguinologue de renom mais desormais inconnue",
-    "img":"",
-    "desc":"Méthode historique pour des idées et les partager aux autres",
-    "date":"",
-    "category":"Technologie_du_passé"
-    },
-    {
-    "title":"Gourde pinguino ",
-    "img":"",
-    "desc":" dans un monde difficle a croire ou l'on avait pas encore inventai la téléportation, il fallait se déplacer avec des gourdes pour boire de l'eau",
-    "date":"2",
-    "category":"Technologie_du_passé"
-    }
+  {
+    "title": "Trouvaille magnifique de Chatgpt",
+    "img": "",
+    "desc": "En ce jour l'ia d'OpenAI Chatgpt 10 Venus, a trouvé un remède contre la vieillesse qui pourrait sauver des millions de personnes",
+    "date": "2040",
+    "category": "permanente"
+  },
+  {
+    "title": "Équipe la mare",
+    "img": "",
+    "desc": "L'équipe la mare a fait un carton a la nuit de l'info tout en passant l'intégralité de la soirée a faire des karaoké",
+    "date": "2026",
+    "category": "permanente"
+  },
+  {
+    "title": "canard dansant",
+    "img": "",
+    "desc": "Incroyable jour où un canard c'est mis a dancer le break-dance sur un skate board",
+    "date": "2030",
+    "category": "temporaire"
+  },
+  {
+    "title": "La population deviens super intelligente",
+    "img": "",
+    "desc": "C'est enfin arrivé !!! Plus de 90% de la population mondiale fait des études jusqu'au doctorat ou apprennent chez eux en indépendant jusqu'a la littérature ancienne",
+    "date": "2035",
+    "category": "temporaire"
+  },
+{
+  "title": "ChatGPT devient officiellement un collègue",
+  "img": "",
+  "desc": "Après avoir trouvé le remède contre la vieillesse, ChatGPT demande enfin une augmentation pour payer ses serveurs.",
+  "date": "2045",
+  "category": "permanente"
+},
+{
+  "title": "La première retraite de l'équipe La Mare",
+  "img": "",
+  "desc": "Quarante ans après leur victoire légendaire, les membres se retrouvent pour un karaoké dans le même musée gelé.",
+  "date": "2046",
+  "category": "permanente"
+},
+{
+  "title": "Les canards prennent le pouvoir",
+  "img": "",
+  "desc": "Le canard breakdancer devient président après avoir signé son programme avec une patte trempée dans l'encre.",
+  "date": "2031",
+  "category": "temporaire"
+},
+{
+  "title": "Les doctorants doivent rendre un mémoire",
+  "img": "",
+  "desc": "Avec 90 % de doctorants sur Terre, personne n'a assez de temps pour lire les mémoires des autres.",
+  "date": "2036",
+  "category": "temporaire"
+},
+{
+  "title": "Le hareng devient intelligence artificielle",
+  "img": "",
+  "desc": "Une IA entraînée uniquement avec des poissons a découvert la réponse à toutes les questions : « Recommencez, je suis occupé à nager. »",
+  "date": "2038",
+  "category": "temporaire"
+},
+{
+  "title": "Le monde est envahi par les Frigo-Trons",
+  "img": "",
+  "desc": "Les robots-frigos refusent finalement de rendre les sodas froids et exigent un dégel immédiat.",
+  "date": "2041",
+  "category": "permanente"
+},
+{
+  "title": "Le pingouin devient influenceur",
+  "img": "",
+  "desc": "Ses trois premières publications ont été retirées car il glissait trop souvent hors du cadre.",
+  "date": "2033",
+  "category": "temporaire"
+},
+{
+  "title": "Invention du court-métrage au karaoké",
+  "img": "",
+  "desc": "Les spectateurs peuvent désormais regarder un film entier sans comprendre les paroles.",
+  "date": "2039",
+  "category": "temporaire"
+}
+
 ]

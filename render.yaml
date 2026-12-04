@@ -1,0 +1,24 @@
+# Démo en ligne du musée et de son détective (https://render.com, plan gratuit).
+# GROQ_API_KEY se saisit dans le tableau de bord de Render, jamais ici.
+services:
+  - type: web
+    name: musee-la-mare
+    runtime: python
+    plan: free
+    branch: chatbot_interface
+    buildCommand: pip install -r "IA or NOT BE/detective/requirements-web.txt"
+    startCommand: cd "IA or NOT BE/detective" && python -m backend.main --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: LLM_PROVIDERS
+        value: https://api.groq.com/openai/v1|openai/gpt-oss-120b|GROQ_API_KEY;https://api.groq.com/openai/v1|openai/gpt-oss-20b|GROQ_API_KEY
+      - key: DICT_PATH
+        value: ../models/dict/fr
+      - key: OCULUS_ENABLED
+        value: "0"
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # Le site n'a pas besoin du modèle Oculus (1,7 Go en Git LFS).
+      - key: GIT_LFS_SKIP_SMUDGE
+        value: "1"

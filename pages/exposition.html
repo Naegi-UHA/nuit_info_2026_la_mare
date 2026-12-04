@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exposition</title>
+    <link rel="stylesheet" href="../css/stylesAccueil.css">
+</head>
+
+<body class="couloir">
+    <header>
+        <a href="/pages/musee.html" class="logo">
+            <img src="../images/pinguin.png" alt="pingu">
+        </a>
+        <nav>
+            <a href="/pages/musee.html">Accueil</a>
+            <a href="/pages/couloir.html" class="Selected">Expositions</a>
+        </nav>
+    </header>
+
+    <div id="exhibition-page">
+        <div class="fixedInfo">
+            <h1 id="exhibition-heading">Exposition</h1>
+        </div>
+        <main class="scene">
+            <section class="objets">
+                <article class="categorie">
+                    <div class="imagePart">
+                        <div class="backroundRond"></div>
+                        <img class="tableau" src="../images/tableau.png" alt="">
+                        <img class="objet" id="exhibition-image" alt="" hidden>
+                    </div>
+                    <div class="titleProjet">
+                        <h2 id="exhibition-title"></h2>
+                    </div>
+                </article>
+            </section>
+        </main>
+        <div class="content visible">
+            <p id="exhibition-description"></p>
+            <img class="guide" src="../images/pinguin.png" alt="">
+        </div>
+        <div class="fixedHorloge">
+            <img src="../images/horloge.png" alt="horloge">
+        </div>
+    </div>
+
+    <script src="../js/loop_create_door.js"></script>
+    <script>
+        loadExhibitions(null, null, document.querySelector("#exhibition-page"))
+            .catch(console.error);
+    </script>
+</body>
+
+</html>

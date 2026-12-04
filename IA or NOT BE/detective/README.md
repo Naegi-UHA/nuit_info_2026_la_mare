@@ -1,4 +1,4 @@
-# To IA or not to BE — détective en terminal
+# To IA or not to BE — le détective
 
 Un détective interroge le visiteur (5 à 8 réponses) et tranche : a-t-il répondu
 lui-même (HUMAIN) ou relayé une IA (IA) ? Le verdict donne toujours P(IA) et une
@@ -35,6 +35,50 @@ après la 3e réponse, verdict. Sans API ou sans quota, la partie continue avec
 les questions préécrites : **le verdict ne dépend jamais du LLM**. `/quit` ou
 Ctrl+C après une réponse rend un verdict partiel. Chaque partie est enregistrée
 dans `games/` (non versionné), les incidents dans `games/errors.log`.
+
+## Sur le site : contrôle d'entrée du musée
+
+Depuis ce dossier, avec le même `.env` :
+
+```powershell
+python -m backend.main      # puis http://127.0.0.1:8000/pages/musee.html
+```
+
+**La clé** se met dans `IA or NOT BE/detective/.env` (créé à partir de
+`.env.example`, jamais versionné), sur la ligne `GROQ_API_KEY=ta_clé`, sans
+espaces. Relance le serveur après un changement. Au démarrage, il indique si une
+clé est détectée.
+
+Sans aucune clé, la fenêtre en demande une avant de commencer (le conservateur se
+cache les yeux). Groq, xAI, Gemini, OpenAI, OpenRouter et Anthropic sont reconnus
+à la forme de la clé ; Mistral se choisit dans la liste. La clé n'est envoyée
+qu'à son fournisseur, un modèle est pris dans sa liste et vérifié, puis le tout
+est écrit dans `.env`. Elle ne peut pas remplacer une clé déjà configurée.
+
+À tout moment, « Passer le contrôle » (ou Échap), à confirmer, ouvre le musée. Un
+rechargement de la page reprend la partie où elle en était.
+
+`pages/musee.html` charge `frontend/chat.js` et `frontend/style.css` : le
+détective s'affiche par-dessus le musée (devise, questions, rafale, billet de verdict),
+puis laisse entrer, quel que soit le verdict. L'accès est retenu pour l'onglet ;
+`musee.html?rejouer` relance le contrôle. Si le serveur ne répond pas, un bouton
+« Entrer sans contrôle » évite de bloquer le musée (cas de GitHub Pages, qui
+n'exécute pas Python). La barrière est côté navigateur : elle filtre le
+parcours, elle ne protège aucun contenu.
+
+`backend/main.py` ne sert que les fichiers du site (jamais `.env`, `games/` ni
+le code), écoute sur `127.0.0.1` seulement et chronomètre les réponses
+lui-même. Le collage et le rythme de frappe ne sont pas encore mesurés sur le
+web.
+
+### Démo
+
+- **Sur ce PC :** double-clic sur `demarrer_demo.bat`.
+- **En ligne, avec un lien à partager :** `render.yaml` (racine du dépôt) décrit
+  le service. Sur Render, crée un « Blueprint » depuis le dépôt, branche
+  `chatbot_interface`, et saisis `GROQ_API_KEY` dans le tableau de bord. En ligne,
+  Oculus est coupé, la fenêtre ne demande jamais de clé, et chaque visiteur
+  consomme le quota de cette clé.
 
 ## Le moteur de décision
 
