@@ -4,24 +4,28 @@
 
 Même moteur que le terminal. La clé reste côté serveur. Les temps de réponse
 sont chronométrés ici, jamais déclarés par le navigateur. Seuls les fichiers du
-site sont servis (jamais .env, .git, games/ ni le code).
+site sont servis (jamais .env, .git, games/ ni le code). Par défaut le serveur
+n'écoute que ce PC ; --host 0.0.0.0 le publie (hébergeur, voir render.yaml).
 """
 
 import argparse
 from contextlib import asynccontextmanager
 from pathlib import Path
 import secrets
-from threading import Lock
+from threading import Lock, Timer
 import time
 from typing import Callable
 from urllib.parse import urlsplit
+import webbrowser
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from backend.brain.base import DetectiveBrain
+from backend.cle import FORMAT, check_with_groq, has_key, save_key
 from backend.cli import _build_brain
+from backend.config import PROJECT_ROOT
 from backend.engine.minijeux import tirer_devise, tirer_rafale
 from backend.game.error_log import log_error
 from backend.game.game_log import save_game
@@ -39,6 +43,7 @@ PUBLIC_DIRS = ("css", "js", "pages", "images", "casse-site")
 MAX_GAMES = 100
 GAME_LIFETIME = 30 * 60
 MAX_TEXT = 4000
+LOCAL_HOSTS = ("127.0.0.1", "localhost")
 RAFALE_INTRO = "Jeu de vitesse ! Trois questions, un seul mot à chaque fois."
 
 
@@ -57,6 +62,7 @@ class Partie:
         self.devise = tirer_devise()
         self.rafale: list[str] = []
         self.next_line = ""
+        self.last: tuple[int, str, dict] | None = None  # dernier envoi et sa réponse
         try:
             self.opening = self.game.start(self.session)
         except Exception as error:
@@ -80,6 +86,8 @@ class Partie:
 
     def ready(self) -> dict:
         """La devise est lue : le chronomètre de recopie part maintenant."""
+        if self.etape == "etalon":  # demande répétée : le chronomètre continue
+            return self.view(devise=self.devise)
         if self.etape != "lecture":
             raise HTTPException(409, "La devise est déjà en cours de saisie.")
         return self._step("etalon", devise=self.devise)
@@ -157,6 +165,10 @@ def _public_verdict(verdict: Verdict) -> dict:
     }
 
 
+class Cle(BaseModel):
+    cle: str
+
+
 class Envoi(BaseModel):
     numero: int
     texte: str = Field(default="", max_length=MAX_TEXT)
@@ -166,6 +178,9 @@ def create_app(
     brain_factory: Callable[[], DetectiveBrain] = lambda: _build_brain(False),
     clock: Callable[[], float] = time.monotonic,
     start_oculus: bool = True,
+    env_file: Path = PROJECT_ROOT / ".env",
+    key_check: Callable[[str], bool | None] = check_with_groq,
+    public: bool = False,
 ) -> FastAPI:
     games: dict[str, Partie] = {}
     registry = Lock()
@@ -193,6 +208,33 @@ def create_app(
         partie.touched = clock()
         return partie
 
+    @app.get("/api/cle")
+    def key_present() -> dict:
+        # En ligne, la clé vient de l'hébergeur : aucun visiteur n'en saisit.
+        return {"presente": public or has_key(env_file)}
+
+    @app.post("/api/cle")
+    def give_key(body: Cle, request: Request) -> dict:
+        if public or request.url.hostname not in LOCAL_HOSTS:
+            raise HTTPException(403, "La clé ne se saisit que sur ce PC.")
+        with registry:
+            if has_key(env_file):  # un visiteur ne remplace jamais la clé en place
+                raise HTTPException(409, "Une clé est déjà configurée.")
+            key = body.cle.strip()
+            if not FORMAT.fullmatch(key):
+                raise HTTPException(422, "Format inattendu.")
+            accepted = key_check(key)
+            if accepted is None:
+                raise HTTPException(503, "Groq injoignable.")
+            if not accepted:
+                raise HTTPException(401, "Clé refusée par Groq.")
+            try:
+                save_key(key, env_file)
+            except OSError as error:
+                log_error("écriture de la clé", type(error).__name__)
+                raise HTTPException(500, "Impossible d'écrire le fichier .env.") from None
+        return {"presente": True}
+
     @app.post("/api/partie")
     def new_game() -> dict:
         partie = Partie(brain_factory(), clock)
@@ -217,8 +259,13 @@ def create_app(
         partie = find(identifier)
         with partie.lock:
             if envoi.numero != partie.numero:
+                # Réponse perdue en route : le même envoi rend le même résultat.
+                if partie.last and partie.last[:2] == (envoi.numero, envoi.texte):
+                    return partie.last[2]
                 raise HTTPException(409, "Cette réponse est déjà enregistrée.")
-            return partie.send(envoi.texte)
+            reply = partie.send(envoi.texte)
+            partie.last = (envoi.numero, envoi.texte, reply)
+            return reply
 
     @app.get("/{path:path}")
     def site(path: str) -> FileResponse:
@@ -241,14 +288,29 @@ def public_path(path: str) -> Path | None:
     return target if any(target.is_relative_to(folder) for folder in allowed) else None
 
 
+def key_status() -> str:
+    """Dit où mettre la clé, sans jamais l'afficher."""
+    where = PROJECT_ROOT / ".env"
+    if has_key(where):
+        return "Clé API détectée : questions rédigées par l'IA."
+    return f"Aucune clé : le détective la demandera dans le musée (ou GROQ_API_KEY dans {where})."
+
+
 def main() -> None:
     import uvicorn
 
     parser = argparse.ArgumentParser(prog="python -m backend.main")
     parser.add_argument("--port", type=int, default=8000)
-    port = parser.parse_args().port
-    print(f"Musée : http://127.0.0.1:{port}/pages/musee.html")
-    uvicorn.run(create_app(), host="127.0.0.1", port=port, log_level="warning")
+    parser.add_argument("--host", default="127.0.0.1", help="0.0.0.0 chez un hébergeur")
+    parser.add_argument("--open", action="store_true", help="ouvre le musée dans le navigateur")
+    options = parser.parse_args()
+    url = f"http://127.0.0.1:{options.port}/pages/musee.html"
+    print(key_status())
+    print(f"Musée : {url}")
+    if options.open:
+        Timer(3, webbrowser.open, [url]).start()
+    app = create_app(public=options.host not in LOCAL_HOSTS)
+    uvicorn.run(app, host=options.host, port=options.port, log_level="warning")
 
 
 if __name__ == "__main__":

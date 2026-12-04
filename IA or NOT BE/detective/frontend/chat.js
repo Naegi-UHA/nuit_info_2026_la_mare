@@ -146,7 +146,83 @@
       return;
     }
     say("Le détective ne répond pas.");
+    if (!partie && ["", "localhost", "127.0.0.1"].includes(location.hostname)) {
+      say("Lance « python -m backend.main » puis ouvre http://127.0.0.1:8000/pages/musee.html (Live Server ne suffit pas).");
+    }
     actions(button("Réessayer", retry), button("Entrer sans contrôle", enter, true));
+  }
+
+  /* ---------- Clé Groq, demandée seulement si le serveur n'en a pas ---------- */
+  function shyPenguin() {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 120 112");
+    svg.setAttribute("class", "det-penguin");
+    svg.setAttribute("aria-hidden", "true");
+    const shape = (tag, className, attributes) => {
+      const node = document.createElementNS(ns, tag);
+      node.setAttribute("class", className);
+      Object.entries(attributes).forEach(([k, v]) => node.setAttribute(k, v));
+      svg.append(node);
+    };
+    shape("ellipse", "det-p-body", { cx: 60, cy: 62, rx: 38, ry: 46 });
+    shape("ellipse", "det-p-face", { cx: 60, cy: 72, rx: 28, ry: 34 });
+    shape("ellipse", "det-p-face", { cx: 47, cy: 45, rx: 14, ry: 15 });
+    shape("ellipse", "det-p-face", { cx: 73, cy: 45, rx: 14, ry: 15 });
+    shape("circle", "det-p-eye", { cx: 48, cy: 45, r: 5 });
+    shape("circle", "det-p-eye", { cx: 72, cy: 45, r: 5 });
+    shape("path", "det-p-lid", { d: "M42 46q6 5 12 0M66 46q6 5 12 0" });
+    shape("path", "det-p-beak", { d: "M51 56h18l-9 11z" });
+    shape("path", "det-p-wing det-p-left", { d: "M25 62C8 76 8 96 20 104C34 94 40 80 38 66Z" });
+    shape("path", "det-p-wing det-p-right", { d: "M95 62C112 76 112 96 100 104C86 94 80 80 82 66Z" });
+    return svg;
+  }
+
+  function askKey() {
+    counter.textContent = "Clé";
+    const bird = shyPenguin();
+    log.append(bird);
+    say("Je n'ai pas de clé API Groq. Donne-m'en une : je ferme les yeux pendant que tu la tapes.");
+    say("Elle reste sur ce PC, dans le fichier .env.", "detective");
+    const form = el("form", "det-form");
+    const field = el("input", "det-input");
+    field.type = "password";
+    field.placeholder = "gsk_…";
+    field.setAttribute("aria-label", "Clé API Groq");
+    field.autocomplete = "off";
+    field.spellcheck = false;
+    field.maxLength = 220;
+    const look = () => bird.classList.toggle("det-shy", document.activeElement === field || field.value !== "");
+    ["focus", "blur", "input"].forEach((t) => field.addEventListener(t, look));
+    const submit = el("button", "det-button", "Donner");
+    submit.type = "submit";
+    form.append(field, submit, button("Continuer sans clé", openFile, true));
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const key = field.value.trim();
+      if (!key) return;
+      submit.disabled = true;
+      try {
+        await post("/api/cle", { cle: key });
+        field.value = "";
+        bird.classList.remove("det-shy");
+        say("Reçue. Je rouvre les yeux.");
+        setTimeout(openFile, 900);
+      } catch (error) {
+        submit.disabled = false;
+        if (error.status === 409) return openFile();
+        const reasons = {
+          401: "Groq refuse cette clé.",
+          422: "Ça ne ressemble pas à une clé Groq (elle commence par gsk_).",
+          503: "Je n'arrive pas à joindre Groq. Vérifie la connexion.",
+        };
+        say(reasons[error.status] || "Je n'ai pas pu enregistrer la clé.");
+        field.value = "";
+        field.focus();
+      }
+    });
+    dock(form);
+    field.focus();
   }
 
   async function start() {
@@ -154,6 +230,20 @@
     log.replaceChildren();
     counter.textContent = "";
     bar.style.width = "0";
+    try {
+      const response = await fetch("/api/cle");
+      if (!response.ok) throw Object.assign(new Error("HTTP"), { status: response.status });
+      if (!(await response.json()).presente) return askKey();
+    } catch (error) {
+      return failure(error, start);
+    }
+    openFile();
+  }
+
+  async function openFile() {
+    log.replaceChildren();
+    zone.replaceChildren();
+    counter.textContent = "";
     const done = waiting();
     try {
       const data = await post("/api/partie");
@@ -165,7 +255,7 @@
       actions(button("Je l'ai lue", ready));
     } catch (error) {
       done();
-      failure(error, start);
+      failure(error, openFile);
     }
   }
 

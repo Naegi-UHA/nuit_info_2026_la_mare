@@ -166,6 +166,19 @@
 
 .det-note { margin: 0; padding: 11px 22px 15px; font-size: 11px; text-align: center; color: rgba(221, 240, 249, .55); }
 
+.det-log > .det-penguin { align-self: center; width: 150px; height: 140px; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .5)); }
+.det-p-body, .det-p-wing { fill: #0b1724; stroke: #86c1e0; stroke-width: 1.5; }
+.det-p-face { fill: #eef8fd; }
+.det-p-eye { fill: #12324f; transition: opacity .2s ease; }
+.det-p-lid { fill: none; stroke: #12324f; stroke-width: 3; stroke-linecap: round; opacity: 0; transition: opacity .2s ease; }
+.det-p-beak { fill: #f2a62a; }
+.det-p-wing { transition: transform .45s cubic-bezier(.3, 1.5, .5, 1); transform-box: fill-box; transform-origin: 50% 100%; }
+.det-shy .det-p-eye { opacity: 0; }
+.det-shy .det-p-lid { opacity: 1; }
+.det-shy .det-p-left { transform: translate(21px, -36px); }
+.det-shy .det-p-right { transform: translate(-21px, -36px); }
+.det-button:disabled { opacity: .6; cursor: wait; }
+
 .det-verdict {
   padding: 22px;
   border-radius: 20px;

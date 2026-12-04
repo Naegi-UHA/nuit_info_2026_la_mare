@@ -74,6 +74,21 @@ def test_double_send_and_empty_answer_are_refused(web):
     assert client.post("/api/partie/inconnue/pret").status_code == 404
 
 
+def test_retry_after_a_lost_reply(web):
+    """La réponse du serveur se perd : « Réessayer » ne bloque ni ne compte deux fois."""
+    client, clock, _ = web
+    state = client.post("/api/partie").json()
+    game = state["id"]
+    first = client.post(f"/api/partie/{game}/pret").json()
+    clock.now += 5
+    assert client.post(f"/api/partie/{game}/pret").json()["numero"] == first["numero"]
+    clock.now += 5
+    body = {"numero": first["numero"], "texte": "une devise"}
+    sent = client.post(f"/api/partie/{game}/envoi", json=body).json()
+    again = client.post(f"/api/partie/{game}/envoi", json=body)
+    assert again.status_code == 200 and again.json() == sent
+
+
 def test_other_origin_is_refused(web):
     client, _, _ = web
     reply = client.post("/api/partie", headers={"origin": "https://exemple.invalid"})
@@ -101,3 +116,51 @@ def test_museum_loads_the_detective(web):
     for asset in ("chat.js", "style.css"):
         assert client.get(f"/IA%20or%20NOT%20BE/detective/frontend/{asset}").status_code == 200
     assert (SITE_ROOT / "images" / "pinguin.png").is_file()
+
+
+FAKE_KEY = "gsk_" + "x" * 24
+
+
+@pytest.fixture
+def keyless(tmp_path, monkeypatch):
+    for name in ("GROQ_API_KEY", "LLM_API_KEY", "LLM_PROVIDERS"):
+        monkeypatch.delenv(name, raising=False)
+    env = tmp_path / ".env"
+    verdicts = {"value": True}
+    app = create_app(lambda: ResilientBrain(None), start_oculus=False, env_file=env,
+                     key_check=lambda key: verdicts["value"])
+    return TestClient(app, base_url="http://127.0.0.1"), env, verdicts
+
+
+def test_key_is_asked_checked_saved_and_never_replaced(keyless):
+    client, env, verdicts = keyless
+    assert client.get("/api/cle").json() == {"presente": False}
+    assert client.post("/api/cle", json={"cle": "nimporte\nLLM_MODEL=x"}).status_code == 422
+    verdicts["value"] = False
+    assert client.post("/api/cle", json={"cle": FAKE_KEY}).status_code == 401
+    verdicts["value"] = None
+    assert client.post("/api/cle", json={"cle": FAKE_KEY}).status_code == 503
+    assert not env.exists()
+    verdicts["value"] = True
+    reply = client.post("/api/cle", json={"cle": FAKE_KEY})
+    assert reply.json() == {"presente": True} and FAKE_KEY not in reply.text
+    assert f"GROQ_API_KEY={FAKE_KEY}" in env.read_text(encoding="utf-8")
+    assert client.get("/api/cle").json() == {"presente": True}
+    other = client.post("/api/cle", json={"cle": "gsk_" + "y" * 24})
+    assert other.status_code == 409 and FAKE_KEY in env.read_text(encoding="utf-8")
+
+
+def test_key_only_from_this_computer(keyless):
+    client, env, _ = keyless
+    reply = client.post("/api/cle", json={"cle": FAKE_KEY}, headers={"host": "exemple.invalid"})
+    assert reply.status_code == 403 and not env.exists()
+
+
+def test_public_server_never_takes_a_key(tmp_path):
+    env = tmp_path / ".env"
+    app = create_app(lambda: ResilientBrain(None), start_oculus=False, env_file=env,
+                     key_check=lambda key: True, public=True)
+    client = TestClient(app, base_url="http://127.0.0.1")
+    assert client.get("/api/cle").json() == {"presente": True}
+    assert client.post("/api/cle", json={"cle": FAKE_KEY}).status_code == 403
+    assert not env.exists()

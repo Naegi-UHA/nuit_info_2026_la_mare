@@ -44,6 +44,16 @@ Depuis ce dossier, avec le même `.env` :
 python -m backend.main      # puis http://127.0.0.1:8000/pages/musee.html
 ```
 
+**La clé** se met dans `IA or NOT BE/detective/.env` (créé à partir de
+`.env.example`, jamais versionné), sur la ligne `GROQ_API_KEY=ta_clé`, sans
+espaces. Relance le serveur après un changement. Au démarrage, il indique si une
+clé est détectée.
+
+Sans aucune clé, la fenêtre du détective en demande une (le pingouin se cache
+les yeux pendant la saisie), la vérifie auprès de Groq et l'écrit dans `.env`.
+Elle ne peut pas remplacer une clé déjà configurée. « Continuer sans clé » joue
+avec les questions préécrites.
+
 `pages/musee.html` charge `frontend/chat.js` et `frontend/style.css` : le
 détective s'affiche par-dessus le musée (devise, questions, rafale, verdict),
 puis laisse entrer, quel que soit le verdict. L'accès est retenu pour l'onglet ;
@@ -56,6 +66,15 @@ parcours, elle ne protège aucun contenu.
 le code), écoute sur `127.0.0.1` seulement et chronomètre les réponses
 lui-même. Le collage et le rythme de frappe ne sont pas encore mesurés sur le
 web.
+
+### Démo
+
+- **Sur ce PC :** double-clic sur `demarrer_demo.bat`.
+- **En ligne, avec un lien à partager :** `render.yaml` (racine du dépôt) décrit
+  le service. Sur Render, crée un « Blueprint » depuis le dépôt, branche
+  `chatbot_interface`, et saisis `GROQ_API_KEY` dans le tableau de bord. En ligne,
+  Oculus est coupé, la fenêtre ne demande jamais de clé, et chaque visiteur
+  consomme le quota de cette clé.
 
 ## Le moteur de décision
 
