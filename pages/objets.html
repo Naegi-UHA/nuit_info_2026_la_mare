@@ -1,31 +1,51 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Couloir - Expositions</title>
     <link rel="stylesheet" href="../css/stylesAccueil.css">
 </head>
+
 <body class="couloir">
-        <header>
+    <header>
         <a href="/pages/musee.html" class="logo">
             <img src="../images/pinguin.png" alt="pingu">
         </a>
         <nav>
             <a href="/pages/musee.html">Accueil</a>
-            <a href="/pages/expos.html" class="Selected">Expositions</a>
+            <a href="/pages/couloir.html" class="Selected">Expositions</a>
         </nav>
     </header>
 
-    <section>
-        <div class="categorie">
-            <h2 class="topTitle">
-                titre
-            </h2>
-            <a class="door" href="/pages/objets.html?categorie=titre&date=date">
-                <img src="/images/door.png" alt="porte">
-            </a>
-        </div>
-    </section>
+    <div class="fixedInfo">
+        <h1>Titre expo choisie : date</h1>
+    </div>
+    <main class="scene">
+        <section class="objets">
+            <div class="categorie">
+                <div class="imagePart">
+                    <div class="backroundRond"></div>
+                    <img class="tableau" src="/images/tableau.png" alt="">
+                    <img class="objet" src="/images/pinguin.png" alt="titre de l'objet">
+                </div>
+                <div class="titleProjet">
+                    <h2>Titre objet</h2>
+                </div>
+            </div>
+        </section>
+    </main>
+    <div class="content" id="content">
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et
+            dolore magna aliqua.</p>
+        <img class="guide" src="/images/pinguin.png" alt="">
+    </div>
+
+    <div class="fixedHorloge">
+        <img src="/images/horloge.png" alt="horloge">
+    </div>
+    <script src="/js/scriptPinguin.js"></script>
 </body>
+
 </html>
