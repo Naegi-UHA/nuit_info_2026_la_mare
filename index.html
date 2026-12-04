@@ -1,13 +1,86 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="./css/style.css">
-    <script src="./js/script.js" defer></script>
-</head>
-<body>
-    <h1>Nuit de l'Info 2026</h1>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accueil — Choisis ton chemin</title>
+    <script src="js/loop_create_door.js" defer></script>
+    <script src="js/script.js" defer></script>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="scene">
+      <div class="room">
+        <div class="wall ceiling"></div>
+        <div class="wall floor"><div class="carpet"></div></div>
+
+        <div class="wall left">
+          <a
+            class="door door--laby"
+            href="labyrinthe.html"
+            aria-label="Entrer dans le labyrinthe"
+          >
+            <div class="leaf"><span class="name">Labyrinthe</span></div>
+          </a>
+          <div
+            class="sign sign--laby"
+            tabindex="0"
+            data-title="Le labyrinthe"
+            data-text="Retrouve la sortie d'un dédale de glace avant de geler sur place. Déplace-toi avec les flèches du clavier."
+            data-hint="Difficulté : moyenne"
+          >
+            <i>i</i>Labyrinthe
+          </div>
+        </div>
+
+        <div class="wall right">
+          <a
+            class="door door--pingouin"
+            href="pingouin.html"
+            aria-label="Entrer dans le jeu Pingouin"
+          >
+            <div class="leaf"><span class="name">Pingouin</span></div>
+          </a>
+          <div
+            class="sign sign--pingouin"
+            tabindex="0"
+            data-title="Pingouin"
+            data-text="Brise les blocs de glace avec ta balle sans la laisser tomber. Pilote la raquette à la souris ou aux flèches."
+            data-hint="Une partie dure environ 3 minutes"
+          >
+            <i>i</i>Pingouin
+          </div>
+        </div>
+
+        <div class="wall back">
+          <a
+            class="door door--musee"
+            href="pages/musee.html"
+            aria-label="Entrer dans le musée des inventions"
+          >
+            <div class="leaf">
+              <span class="name">Musée</span>
+              <span class="badge">2006 → 2046</span>
+            </div>
+          </a>
+          <div
+            class="sign sign--musee"
+            tabindex="0"
+            data-title="Le musée des inventions"
+            data-text="Le chemin principal : quarante ans d'inventions de l'humanité, de 2006 à 2046, salle par salle et dans l'ordre chronologique."
+            data-hint="Conseillé pour commencer"
+          >
+            <i>i</i>Le musée
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tooltip" role="tooltip" id="tooltip">
+      <h2></h2>
+      <p></p>
+      <div class="hint"></div>
+    </div>
+    <div class="fade"></div>
+  </body>
 </html>
