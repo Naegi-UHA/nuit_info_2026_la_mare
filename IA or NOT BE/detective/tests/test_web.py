@@ -26,7 +26,7 @@ class Clock:
 @pytest.fixture
 def web(monkeypatch):
     saved = []
-    monkeypatch.setattr("backend.main.save_game", lambda session, *a, **k: saved.append(session))
+    monkeypatch.setattr("backend.partie.save_game", lambda session, *a, **k: saved.append(session))
     clock = Clock()
     app = create_app(lambda: ResilientBrain(None), clock=clock, start_oculus=False)
     return TestClient(app), clock, saved
@@ -176,6 +176,7 @@ def test_public_server_never_takes_a_key(tmp_path):
     ("sk-ant-" + "a" * 30, None, "ANTHROPIC_API_KEY", "api.anthropic.com"),
     ("sk-or-v1-" + "a" * 30, None, "OPENROUTER_API_KEY", "openrouter.ai"),
     ("sk-proj-" + "a" * 30, None, "OPENAI_API_KEY", "api.openai.com"),
+    ("pplx-" + "a" * 30, None, "PERPLEXITY_API_KEY", "api.perplexity.ai"),
     ("a" * 32, "mistral", "MISTRAL_API_KEY", "api.mistral.ai"),
 ])
 def test_any_provider_key_is_configured(tmp_path, monkeypatch, key, chosen, variable, url):

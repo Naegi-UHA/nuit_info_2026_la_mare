@@ -2,7 +2,7 @@
 
 Le fournisseur est reconnu à la forme de la clé (ou choisi par le visiteur) :
 elle n'est envoyée qu'à lui, jamais essayée ailleurs. Le modèle est pris dans la
-liste que ce fournisseur annonce, puis vérifié par un appel d'un jeton. La clé
+liste que ce fournisseur annonce, puis vérifié par un appel très court. La clé
 n'est ni affichée ni journalisée ; elle est écrite dans .env (ignoré par git).
 """
 
@@ -32,6 +32,7 @@ class Fournisseur:
     variable: str
     prefixe: str  # « » : forme non reconnaissable, à choisir à la main
     preferences: tuple[str, ...]  # motifs de modèles, du préféré au dernier recours
+    modeles: tuple[str, ...] = ()  # fournisseur qui n'annonce pas ses modèles
 
 
 # L'ordre compte : « sk-ant- » et « sk-or- » avant « sk- ».
@@ -49,6 +50,8 @@ FOURNISSEURS = (
                 "sk-or-", (r"^openai/gpt-oss-120b$", r"^openai/gpt-4o-mini$", r":free$")),
     Fournisseur("openai", "OpenAI", "https://api.openai.com/v1", "OPENAI_API_KEY", "sk-",
                 (r"^gpt-4o-mini$", r"^gpt-4\.1-mini$", r"mini", r"^gpt")),
+    Fournisseur("perplexity", "Perplexity", "https://api.perplexity.ai", "PERPLEXITY_API_KEY",
+                "pplx-", (r"^sonar$", r"sonar"), ("sonar", "sonar-pro")),
     Fournisseur("mistral", "Mistral", "https://api.mistral.ai/v1", "MISTRAL_API_KEY", "",
                 (r"^mistral-small-latest$", r"small", r"mistral")),
 )
@@ -82,7 +85,7 @@ def check_key(provider: Fournisseur, key: str) -> list[str] | bool | None:
                     default_headers=headers)
     deadline = time.monotonic() + CHECK_BUDGET_SECONDS
     try:
-        listed = [model.id for model in client.models.list()]
+        listed = list(provider.modeles) or [model.id for model in client.models.list()]
     except (AuthenticationError, PermissionDeniedError):
         return False
     except APIStatusError as error:
@@ -93,7 +96,7 @@ def check_key(provider: Fournisseur, key: str) -> list[str] | bool | None:
     for model in candidates(provider, listed)[:5]:
         if len(working) == 2 or time.monotonic() > deadline:
             break
-        options = {**request_options(model), "max_tokens": 1}
+        options = {**request_options(model), "max_tokens": 16}
         try:
             client.chat.completions.create(
                 model=model, messages=[{"role": "user", "content": "ok"}], **options)
