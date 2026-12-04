@@ -14,7 +14,7 @@ const MH = CELLS * 2 + 1;
 const PLAYER_SPEED = 6.5; // cases / s
 const GUARD_SPEED = 2.4;
 const DOORS_NEAR = 4; // portes maintenues autour de chaque joueur
-const EFFECT_TIME = { invert: 10, immortal: 12, blind: 12, vision: 14, squeak: 12, negative: 10 };
+const EFFECT_TIME = { invert: 10, immortal: 12, blind: 12, vision: 14, squeak: 12, negative: 10, shot: 15 };
 const QUEST_TIME = 45; // secondes pour rapporter l'objet perdu
 const QUEST_REWARD = 3;
 const ARMY_TIME = 20; // durée de l'armée de pingouins (code secret)
@@ -25,6 +25,17 @@ const EXIT_MAX = 0.6; // probabilité max qu'une nouvelle porte soit la sortie
 const CLOSING_TIME = 300; // 5 min : toutes les portes deviennent la sortie
 const HARD_LIMIT = 360; // 6 min : le gardien met tout le monde dehors
 const POINTS = [0, 1, 1, 1, 2]; // 1 point en moyenne par porte
+const SHOT_SPEED = 13; // boules de neige, cases / s
+const SHOT_RANGE = 9; // portée en cases
+const SHOT_COOLDOWN = 0.45; // délai entre deux tirs
+const SHOT_STUN = 3; // un Frigo-Tron touché est sonné 3 s
+// Cases de la carte
+const T_FLOOR = 0,
+  T_WALL = 1,
+  T_PEDESTAL = 2,
+  T_CRACKED = 3, // mur fissuré : deux boules de neige le cassent
+  T_FAKE = 4, // fausse fissure : n'est jamais cassée
+  T_DAMAGED = 5; // mur fissuré déjà touché une fois
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const NIGHT = "#081222";
 
@@ -40,7 +51,15 @@ const EFFECTS = [
   { id: "quest", w: 9 },
   { id: "minigame", w: 10 },
   { id: "nothing", w: 7 },
+  { id: "shots", w: 10 },
 ];
+// Porte « tirs différents » : une invention change tes boules de neige un moment
+const SHOT_MODES = {
+  triple: { name: "Lance-neige Triplex", sub: "Tes boules partent par trois", chip: "TRIPLE", color: "#7fe0ff" },
+  bounce: { name: "Boules Rebondix", sub: "Elles ricochent sur les murs", chip: "REBOND", color: "#9be7c4" },
+  mega: { name: "Méga-Boule 3000", sub: "Un seul tir casse un mur fissuré", chip: "MÉGA", color: "#ffd23f" },
+  back: { name: "Canon Rétro", sub: "Tes boules partent… derrière toi", chip: "À L'ENVERS", color: "#ff8a9a" },
+};
 const CHIPS = {
   invert: ["INVERSÉ", "#c99bff"],
   immortal: ["IMMORTEL", "#ffd23f"],
@@ -48,6 +67,7 @@ const CHIPS = {
   vision: ["LAMPE", "#fff3b0"],
   squeak: ["COUIC", "#ffb3c7"],
   negative: ["NÉGATIF", "#ff9df0"],
+  shot: ["TIRS", "#7fe0ff"], // libellé remplacé par celui du mode de tir
 };
 // Message affiché quand un effet se termine
 const END_MSG = {
@@ -57,6 +77,7 @@ const END_MSG = {
   vision: ["Lampe frontale éteinte", "#fff3b0"],
   squeak: ["Tes pas ne couinent plus", "#ffb3c7"],
   negative: ["Couleurs normales", "#ff9df0"],
+  shot: ["Boules de neige normales", "#7fe0ff"],
 };
 // Objets perdus des quêtes du conservateur
 const QUEST_ITEMS = [
@@ -366,6 +387,19 @@ function genMaze() {
       for (let x = cx * 2 + 1; x <= cx * 2 + 5; x++) g[idx(x, y)] = 0;
     g[idx(cx * 2 + 3, cy * 2 + 3)] = 2;
   }
+
+  // Murs fissurés : un mur fin entre deux couloirs, à casser pour se faire un
+  // raccourci… sauf quelques fissures en trompe-l'œil qui ne cèdent jamais.
+  for (let y = 1; y < MH - 1; y++)
+    for (let x = 1; x < MW - 1; x++) {
+      if (g[idx(x, y)] !== T_WALL) continue;
+      const h = g[idx(x - 1, y)] === T_FLOOR && g[idx(x + 1, y)] === T_FLOOR && g[idx(x, y - 1)] === T_WALL && g[idx(x, y + 1)] === T_WALL;
+      const v = g[idx(x, y - 1)] === T_FLOOR && g[idx(x, y + 1)] === T_FLOOR && g[idx(x - 1, y)] === T_WALL && g[idx(x + 1, y)] === T_WALL;
+      if (!h && !v) continue;
+      const r = Math.random();
+      if (r < 0.085) g[idx(x, y)] = T_CRACKED;
+      else if (r < 0.11) g[idx(x, y)] = T_FAKE;
+    }
   return g;
 }
 
@@ -384,12 +418,23 @@ const state = {
   maint: 0,
   finder: null,
   army: [], // pingouins du code secret
+  shots: [], // boules de neige en vol
   codesUsed: new Set(),
 };
 
+// Partie en ligne (voir js/labyrinthe-online.js).
+// role : null hors ligne, "host" = l'hôte fait tourner la partie,
+// "player" = invité qui joue, "spectator" = invité qui regarde.
+const net = { role: null, view: 0, events: [] };
+
 const inMap = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH;
-const isWall = (x, y) => !inMap(x, y) || state.grid[idx(x, y)] === 1;
-const walkable = (x, y) => inMap(x, y) && state.grid[idx(x, y)] === 0;
+// Tout ce qui n'est ni sol ni socle est un mur (fissuré ou non)
+const isWall = (x, y) => {
+  if (!inMap(x, y)) return true;
+  const t = state.grid[idx(x, y)];
+  return t !== T_FLOOR && t !== T_PEDESTAL;
+};
+const walkable = (x, y) => inMap(x, y) && state.grid[idx(x, y)] === T_FLOOR;
 const doorAt = (x, y) => state.doors.find((d) => d.x === x && d.y === y);
 function isCorridor(x, y) {
   const l = walkable(x - 1, y),
@@ -434,17 +479,75 @@ function buildMapCanvas() {
   mapCanvas.width = MW * TILE;
   mapCanvas.height = MH * TILE;
   const g = mapCanvas.getContext("2d");
-  for (let y = 0; y < MH; y++)
-    for (let x = 0; x < MW; x++) {
-      const t = state.grid[idx(x, y)];
-      const ox = x * TILE,
-        oy = y * TILE;
-      if (t === 1) drawWall(g, x, y, ox, oy);
-      else {
-        drawFloor(g, x, y, ox, oy);
-        if (t === 2) drawPedestal(g, x, y, ox, oy);
-      }
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) drawTile(g, x, y);
+}
+function drawTile(g, x, y) {
+  const t = state.grid[idx(x, y)];
+  const ox = x * TILE,
+    oy = y * TILE;
+  if (isWall(x, y)) {
+    drawWall(g, x, y, ox, oy);
+    if (t !== T_WALL) drawCracks(g, x, y, ox, oy, t === T_DAMAGED);
+  } else {
+    drawFloor(g, x, y, ox, oy);
+    if (t === T_PEDESTAL) drawPedestal(g, x, y, ox, oy);
+  }
+}
+// Change une case (mur cassé…) et redessine ses voisines
+function setTile(i, v) {
+  state.grid[i] = v;
+  if (net.role === "host") net.events.push(["w", i, v]);
+  if (!mapCanvas) return;
+  const g = mapCanvas.getContext("2d");
+  const cx = i % MW,
+    cy = (i / MW) | 0;
+  for (let y = cy - 1; y <= cy + 1; y++)
+    for (let x = cx - 1; x <= cx + 1; x++) {
+      if (!inMap(x, y)) continue;
+      g.clearRect(x * TILE, y * TILE, TILE, TILE);
+      drawTile(g, x, y);
     }
+}
+function drawCracks(g, x, y, ox, oy, damaged) {
+  const front = y + 1 < MH && !isWall(x, y + 1);
+  const top = front ? 8 : 16;
+  const c = "#1d5480",
+    hi = "#f4fbff";
+  // Grande fissure en zigzag du haut jusqu'en bas du mur
+  const zig = [
+    [7, 0, 1, 2],
+    [6, 2, 1, 2],
+    [7, 4, 1, 2],
+    [8, 5, 2, 1],
+    [9, 6, 1, 2],
+  ];
+  for (const [a, b, w, h] of zig) if (b < top) px(g, c, ox + a, oy + b, w, h);
+  px(g, hi, ox + 8, oy, 1, 2);
+  px(g, hi, ox + 7, oy + 2, 1, 2);
+  px(g, c, ox + 3, oy + 3, 3, 1); // branche
+  if (front) {
+    px(g, c, ox + 9, oy + 8, 1, 3);
+    px(g, c, ox + 8, oy + 11, 1, 2);
+    px(g, c, ox + 7, oy + 13, 1, 3);
+    px(g, "#9fd0ec", ox + 10, oy + 9, 1, 3);
+  } else {
+    px(g, c, ox + 8, oy + 8, 1, 4);
+    px(g, c, ox + 7, oy + 12, 1, 4);
+  }
+  if (damaged) {
+    // Touché une fois : la glace part en morceaux
+    px(g, c, ox + 11, oy + 1, 1, 3);
+    px(g, c, ox + 12, oy + 4, 3, 1);
+    px(g, c, ox + 1, oy + 5, 3, 1);
+    px(g, "#6fb0d8", ox + 9, oy + 1, 2, 3);
+    px(g, "#6fb0d8", ox + 4, oy + 4, 2, 1);
+    px(g, hi, ox + 12, oy + 2, 1, 1);
+    if (front) {
+      px(g, c, ox + 3, oy + 9, 1, 5);
+      px(g, c, ox + 12, oy + 10, 1, 4);
+      px(g, "#3a82b5", ox + 4, oy + 12, 3, 2);
+    }
+  }
 }
 function drawFloor(g, x, y, ox, oy) {
   px(g, (x + y) & 1 ? "#cfe6f3" : "#d9eef8", ox, oy, 16, 16);
@@ -484,7 +587,7 @@ function drawWall(g, x, y, ox, oy) {
     if (h < 0.1) {
       // Tableau : un portrait de pingouin célèbre
       px(g, "#d9a93c", ox + 4, oy + 9, 8, 6);
-      px(g, pick(["#ffb3c7", "#ffe08a", "#9be7c4", "#c8b6ff"]), ox + 5, oy + 10, 6, 4);
+      px(g, ["#ffb3c7", "#ffe08a", "#9be7c4", "#c8b6ff"][(hash(x, y, 17) * 4) | 0], ox + 5, oy + 10, 6, 4);
       px(g, "#1b2333", ox + 7, oy + 10, 2, 4);
       px(g, "#f4f8ff", ox + 8, oy + 12, 1, 2);
       px(g, "#f39a2b", ox + 9, oy + 11, 1, 1);
@@ -643,6 +746,23 @@ const sfx = {
     [0, 0.15, 0.3, 0.45, 0.6, 0.9].forEach((t, i) =>
       tone({ f0: [392, 392, 392, 523, 659, 784][i], type: "square", t, dur: i === 5 ? 0.4 : 0.1, vol: 0.15 }),
     ),
+  shoot: () => noise({ f0: 2500, f1: 900, type: "bandpass", dur: 0.12, vol: 0.18, q: 2 }),
+  splat: () => noise({ f0: 1500, f1: 300, type: "lowpass", dur: 0.14, vol: 0.22 }),
+  crack: () => {
+    noise({ f0: 5000, f1: 1500, type: "highpass", dur: 0.15, vol: 0.25 });
+    tone({ f0: 900, f1: 500, type: "square", dur: 0.06, vol: 0.08 });
+  },
+  smash: () => {
+    noise({ f0: 6000, f1: 400, type: "lowpass", dur: 0.6, vol: 0.45 });
+    [0, 0.05, 0.11, 0.18].forEach((t, i) => tone({ f0: 2200 - i * 300, type: "triangle", t, dur: 0.08, vol: 0.12 }));
+  },
+  gadget: () => [0, 0.07, 0.14, 0.21].forEach((t, i) => tone({ f0: [523, 392, 659, 784][i], type: "square", t, dur: 0.09, vol: 0.12 })),
+  megaShot: () => {
+    noise({ f0: 1200, f1: 300, type: "lowpass", dur: 0.3, vol: 0.35 });
+    tone({ f0: 160, f1: 60, type: "square", dur: 0.25, vol: 0.2 });
+  },
+  boing: () => tone({ f0: 300, f1: 700, type: "sine", dur: 0.12, vol: 0.18 }),
+  tonk: () => tone({ f0: 180, f1: 150, type: "square", dur: 0.12, vol: 0.25, lp: 800 }),
   exit: () =>
     [
       [523, 0],
@@ -748,6 +868,10 @@ function makePlayer(i, name, x, y) {
     prog: 1,
     moving: false,
     facing: 1,
+    aim: "down", // direction des boules de neige
+    reload: 0,
+    shots: 0,
+    walls: 0,
     anim: 0,
     held: [],
     score: 0,
@@ -756,7 +880,8 @@ function makePlayer(i, name, x, y) {
     presses: 0,
     secrets: 0,
     effectsTaken: 0,
-    eff: { invert: 0, immortal: 0, blind: 0, vision: 0, squeak: 0, negative: 0 },
+    eff: { invert: 0, immortal: 0, blind: 0, vision: 0, squeak: 0, negative: 0, shot: 0 },
+    shotMode: "triple", // variante active quand eff.shot > 0
     quest: null, // { item, name, x, y, t }
     mini: null, // mini-jeu en cours
     frozen: 0,
@@ -797,8 +922,9 @@ function newGame(nPlayers, names) {
   state.maint = 0;
   state.finder = null;
   state.army = [];
+  state.shots = [];
   state.codesUsed = new Set();
-  typed = "";
+  typed = ["", ""];
 
   // Départ : une cellule proche du centre du musée
   let sx = CELLS | 1,
@@ -828,9 +954,11 @@ function toast(p, title, sub = "", color = "#ffd23f", dur = 2.4) {
   p.toasts.push({ title, sub, color, dur, t: 0 });
 }
 function floater(x, y, text, color = "#ffd23f") {
+  if (net.role === "host") net.events.push(["f", x, y, text, color]);
   state.floaters.push({ x: x + 0.5, y: y, text, color, t: 0, dur: 1.3 });
 }
 function burst(x, y, color, n = 12, speed = 4) {
+  if (net.role === "host") net.events.push(["b", x, y, color, n, speed]);
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2;
     const v = rand(0.4, 1) * speed;
@@ -989,6 +1117,16 @@ function applyEffect(p, id) {
     case "minigame":
       startMini(p, pick(["fish", "dance"]));
       break;
+    case "shots": {
+      // Une variante différente de celle en cours, si possible
+      const modes = Object.keys(SHOT_MODES).filter((m) => !(p.eff.shot > 0 && m === p.shotMode));
+      p.shotMode = pick(modes);
+      p.eff.shot = EFFECT_TIME.shot;
+      const m = SHOT_MODES[p.shotMode];
+      toast(p, m.name, `${m.sub} · ${EFFECT_TIME.shot} s`, m.color);
+      sfx.gadget();
+      break;
+    }
     case "nothing":
       toast(p, "Porte en carton", "Il ne se passe… rien du tout", "#c9b08a");
       sfx.nothing();
@@ -1083,7 +1221,7 @@ function endMini(p, ok) {
 }
 
 /* ---------- Codes secrets tapés au clavier pendant la partie ---------- */
-let typed = "";
+let typed = ["", ""];
 const CODES = {
   pingouin: armyCode,
   pinguin: armyCode,
@@ -1101,11 +1239,11 @@ const CODES = {
     sfx.vision();
   },
 };
-function typeKey(ch) {
-  typed = (typed + ch).slice(-12);
+function typeKey(ch, src = 0) {
+  typed[src] = (typed[src] + ch).slice(-12);
   for (const code in CODES) {
-    if (!typed.endsWith(code)) continue;
-    typed = "";
+    if (!typed[src].endsWith(code)) continue;
+    typed[src] = "";
     const used = code === "pinguin" ? "pingouin" : code;
     if (state.codesUsed.has(used)) return; // une fois par partie
     state.codesUsed.add(used);
@@ -1123,7 +1261,7 @@ function armyCode() {
       const c = near.splice((Math.random() * near.length) | 0, 1)[0];
       const x = c % MW,
         y = (c / MW) | 0;
-      state.army.push({ x, y, sx: x, sy: y, prog: 1, moving: false, dir: [0, 0], t: rand(0, 5), life: ARMY_TIME + rand(-2, 2), skin: pick(SPR.army), facing: 1 });
+      state.army.push({ x, y, sx: x, sy: y, prog: 1, moving: false, dir: [0, 0], t: rand(0, 5), life: ARMY_TIME + rand(-2, 2), sk: (Math.random() * SPR.army.length) | 0, facing: 1 });
       burst(x, y, "#ffffff", 4, 2);
     }
     toast(p, "L'ARMÉE DES PINGOUINS !", `Ils assomment les Frigo-Trons (${ARMY_TIME} s)`, "#9be7c4", 3);
@@ -1170,6 +1308,120 @@ function updateArmy(dt) {
   state.army = state.army.filter((a) => a.life > 0);
 }
 
+/* ---------- Boules de neige ---------- */
+const dirName = (dx, dy) => Object.keys(DIRS).find((k) => DIRS[k][0] === dx && DIRS[k][1] === dy);
+const shotMode = (p) => (p.eff.shot > 0 ? p.shotMode : null);
+function fire(p) {
+  if (!p || state.mode !== "play" || p.mini || p.frozen > 0 || p.reload > 0) return;
+  const mode = shotMode(p);
+  p.reload = SHOT_COOLDOWN;
+  p.shots++;
+  let [dx, dy] = DIRS[p.aim] || DIRS.down;
+  if (mode === "back") [dx, dy] = [-dx, -dy];
+  const pp = pos(p);
+  const add = (dx, dy) =>
+    state.shots.push({ x: pp.x, y: pp.y, dx, dy, d: 0, owner: p.i, dead: false, bounce: mode === "bounce" ? 3 : 0, big: mode === "mega" });
+  add(dx, dy);
+  if (mode === "triple") {
+    // Deux boules en diagonale, de part et d'autre
+    const k = Math.SQRT1_2,
+      [qx, qy] = [-dy, dx];
+    add((dx + qx) * k, (dy + qy) * k);
+    add((dx - qx) * k, (dy - qy) * k);
+  }
+  if (mode === "mega") sfx.megaShot();
+  else sfx.shoot();
+}
+function updateShots(dt) {
+  for (const s of state.shots) {
+    let move = dt * SHOT_SPEED;
+    while (move > 0 && !s.dead) {
+      const st = Math.min(move, 0.25);
+      move -= st;
+      s.x += s.dx * st;
+      s.y += s.dy * st;
+      s.d += st;
+      // Case touchée par l'avant de la boule
+      const tx = Math.round(s.x + s.dx * 0.25),
+        ty = Math.round(s.y + s.dy * 0.25);
+      if (!walkable(tx, ty)) {
+        const t = inMap(tx, ty) ? state.grid[idx(tx, ty)] : T_WALL;
+        if (s.bounce > 0 && t !== T_CRACKED && t !== T_DAMAGED) {
+          // Boule rebondissante : demi-tour (les murs fissurés, eux, encaissent)
+          s.bounce--;
+          s.x -= s.dx * st;
+          s.y -= s.dy * st;
+          s.dx = -s.dx;
+          s.dy = -s.dy;
+          s.d = Math.max(0, s.d - 4); // un rebond lui redonne un peu de portée
+          burst(s.x, s.y, "#9be7c4", 4, 2);
+          sfx.boing();
+        } else {
+          hitTile(s, tx, ty);
+          s.dead = true;
+        }
+      } else if (shotHitsActor(s)) s.dead = true;
+      else if (s.d >= SHOT_RANGE) {
+        burst(s.x, s.y, "#f4fbff", 5, 2);
+        s.dead = true;
+      }
+    }
+  }
+  state.shots = state.shots.filter((s) => !s.dead);
+}
+function hitTile(s, x, y) {
+  const owner = state.players[s.owner];
+  const t = inMap(x, y) ? state.grid[idx(x, y)] : T_WALL;
+  if (t === T_CRACKED && !s.big) {
+    setTile(idx(x, y), T_DAMAGED);
+    burst(x, y, "#e8f7ff", 8, 3);
+    sfx.crack();
+  } else if (t === T_DAMAGED || t === T_CRACKED) {
+    // 2e tir, ou Méga-Boule : le mur cède
+    setTile(idx(x, y), T_FLOOR);
+    burst(x, y, "#bfe6ff", 22, 5);
+    burst(x, y, "#ffffff", 10, 3);
+    floater(x, y - 0.3, "CRAC !", "#7fe0ff");
+    sfx.smash();
+    if (owner) owner.walls++;
+    state.maint = 0; // de nouveaux chemins : on revoit les portes
+  } else if (t === T_FAKE) {
+    burst(s.x, s.y, "#f4fbff", 6, 2);
+    floater(x, y - 0.3, "TONK", "#8fa3b8");
+    sfx.tonk();
+  } else {
+    burst(s.x, s.y, "#f4fbff", 6, 2);
+    sfx.splat();
+  }
+}
+function shotHitsActor(s) {
+  for (const g of state.guards) {
+    const gp = pos(g);
+    if (Math.hypot(gp.x - s.x, gp.y - s.y) > (s.big ? 0.8 : 0.55)) continue;
+    const stun = s.big ? SHOT_STUN * 2 : SHOT_STUN;
+    if (g.stun < stun) g.stun = stun;
+    burst(gp.x, gp.y, "#ffffff", 10, 3);
+    floater(gp.x, gp.y - 0.5, "PAF !", "#ffd23f");
+    sfx.bonk();
+    return true;
+  }
+  for (const q of state.players) {
+    if (q.i === s.owner || q.mini) continue;
+    const qp = pos(q);
+    if (Math.hypot(qp.x - s.x, qp.y - s.y) > (s.big ? 0.8 : 0.55)) continue;
+    burst(qp.x, qp.y, "#ffffff", 10, 3);
+    if (q.invuln <= 0 && q.eff.immortal <= 0) {
+      q.frozen = Math.max(q.frozen, s.big ? 1.4 : 0.7);
+      q.invuln = Math.max(q.invuln, 1.5);
+      const from = state.players[s.owner];
+      toast(q, "Boule de neige !", from ? `Lancée par ${from.name}` : "", "#e8f7ff", 1.6);
+      sfx.splat();
+    }
+    return true;
+  }
+  return false;
+}
+
 function teleport(p) {
   const dist = bfs(p.x, p.y);
   const cands = [];
@@ -1204,6 +1456,7 @@ function finish(p) {
   } else sfx.warn();
   for (const q of state.players) q.held = [];
   saveScores();
+  if (net.role === "host") netHostEnd();
   setTimeout(showEnd, 1600);
 }
 
@@ -1241,6 +1494,7 @@ function update(dt) {
   for (const d of state.doors) d.t += dt;
   for (const g of state.guards) updateGuard(g, dt);
   updateArmy(dt);
+  updateShots(dt);
   collisions();
 }
 
@@ -1264,6 +1518,7 @@ function updatePlayer(p, dt) {
     }
   }
   if (p.invuln > 0) p.invuln -= dt;
+  if (p.reload > 0) p.reload -= dt;
   const target = p.eff.blind > 0 ? VISION.small : p.eff.vision > 0 ? VISION.big : VISION.normal;
   p.vr += (target - p.vr) * Math.min(1, dt * 4);
 
@@ -1292,6 +1547,7 @@ function updatePlayer(p, dt) {
         dy = -dy;
       }
       if (dx) p.facing = dx;
+      p.aim = dirName(dx, dy);
       if (!walkable(p.x + dx, p.y + dy)) break;
       p.sx = p.x;
       p.sy = p.y;
@@ -1435,7 +1691,11 @@ function render() {
     return;
   }
   const ps = state.players;
-  if (ps.length === 1) renderView(ps[0], 0, 0, W, H);
+  if (net.role) {
+    const p = ps[net.view] || ps[0];
+    if (p) renderView(p, 0, 0, W, H);
+    drawOnlineBar(W, H);
+  } else if (ps.length === 1) renderView(ps[0], 0, 0, W, H);
   else {
     const gap = Math.max(2, Math.round(3 * dpr));
     if (H > W) {
@@ -1508,6 +1768,22 @@ function renderView(p, vx, vy, vw, vh, camX, camY) {
     else drawPenguin(a.q, ox, oy, S, T, a.q !== p);
 
   drawFog(p, ox, oy, T, x0, y0, x1, y1);
+  for (const sh of state.shots) {
+    const x = Math.round(ox + (sh.x + 0.5) * T),
+      y = Math.round(oy + (sh.y + 0.5) * T - 3 * S);
+    const r = sh.big ? 3 : 1; // demi-taille en pixels art
+    ctx.fillStyle = "rgba(20,50,80,.4)";
+    ctx.fillRect(x - r * S, y + (r + 3) * S, (2 * r + 1) * S, S);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(x - r * S, y - r * S, (2 * r + 1) * S, (2 * r + 1) * S);
+    ctx.fillStyle = "#b9d8ea";
+    ctx.fillRect(x, y + r * S, (r + 1) * S, S);
+    if (sh.big) {
+      ctx.fillRect(x + r * S, y - (r - 1) * S, S, 2 * r * S);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x - (r - 1) * S, y - (r + 1) * S, (2 * r - 1) * S, S);
+    }
+  }
 
   // Particules et textes flottants par-dessus le brouillard
   for (const q of state.particles) {
@@ -1613,7 +1889,8 @@ function drawArmy(a, ox, oy, S, T) {
   const x = Math.round(ox + ap.x * T),
     y = Math.round(oy + ap.y * T);
   const fr = a.moving ? Math.floor(a.t * 10) % 2 : 0;
-  ctx.drawImage(a.facing < 0 ? a.skin.l[fr] : a.skin.r[fr], x, y - 3 * S - (fr ? S : 0), T, T);
+  const skin = SPR.army[a.sk];
+  ctx.drawImage(a.facing < 0 ? skin.l[fr] : skin.r[fr], x, y - 3 * S - (fr ? S : 0), T, T);
 }
 
 function drawItem(q, ox, oy, S, T) {
@@ -1767,6 +2044,16 @@ function drawPenguin(p, ox, oy, S, T, other) {
     ctx.fillRect(x + 2 * S, y - 3 * S, 2 * S, 6 * S);
     ctx.fillRect(x + 12 * S, y + 8 * S, S, 4 * S);
   }
+  if (!other && !p.mini && DIRS[p.aim]) {
+    // Petit viseur : où partira la prochaine boule de neige
+    const [dx, dy] = DIRS[p.aim];
+    const mode = shotMode(p);
+    ctx.fillStyle = p.reload > 0 ? "rgba(221,240,249,0.35)" : mode ? SHOT_MODES[mode].color : "rgba(255,210,63,0.9)";
+    const cx = x + T / 2 + dx * 9 * S,
+      cy = y + T / 2 - 2 * S + dy * 9 * S;
+    ctx.fillRect(Math.round(cx - S), Math.round(cy - S), 2 * S, 2 * S);
+    ctx.fillRect(Math.round(cx - S + dx * 2 * S), Math.round(cy - S + dy * 2 * S), 2 * S, 2 * S);
+  }
   if (other || state.players.length > 1) {
     const fs = Math.round(Math.max(7 * dpr, 2.4 * S));
     ctx.font = `${fs}px "Press Start 2P", monospace`;
@@ -1841,7 +2128,8 @@ function drawHUD(p, vx, vy, vw, vh, S) {
   y += lh * 1.3;
   for (const k in CHIPS)
     if (p.eff[k] > 0) {
-      const [label, col] = CHIPS[k];
+      let [label, col] = CHIPS[k];
+      if (k === "shot" && SHOT_MODES[p.shotMode]) ({ chip: label, color: col } = SHOT_MODES[p.shotMode]);
       text(`${label} ${Math.ceil(p.eff[k])}`, vx + pad, y, col, S);
       y += lh;
     }
@@ -1911,19 +2199,40 @@ function drawToast(p, vx, vy, vw, vh, S) {
 
 /* ============================ Boucle ============================ */
 let last = performance.now();
+function step(dt) {
+  menuT += dt;
+  if (state.mode === "play") {
+    if (net.role === "player" || net.role === "spectator") netClientTick(dt);
+    else update(dt);
+  }
+  if (net.role === "host") netHostFrame(dt);
+  if (state.mode !== "pause") updateFx(dt);
+}
+let lastRaf = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  menuT += dt;
-  if (state.mode === "play") update(dt);
-  if (state.mode !== "pause") updateFx(dt);
+  lastRaf = performance.now();
+  step(dt);
   render();
   requestAnimationFrame(frame);
 }
+// Page de l'hôte en arrière-plan : le navigateur coupe requestAnimationFrame,
+// mais les invités attendent la suite. On continue la partie sans dessiner.
+setInterval(() => {
+  const now = performance.now();
+  if (net.role !== "host" || now - lastRaf < 250) return;
+  let dt = Math.min(1, (now - last) / 1000);
+  last = now;
+  while (dt > 0) {
+    step(Math.min(0.05, dt));
+    dt -= 0.05;
+  }
+}, 40);
 
 /* ============================ Écrans & entrées ============================ */
 const $ = (s) => document.querySelector(s);
-const screens = { menu: $("#menu"), help: $("#help"), scores: $("#scores"), pause: $("#pause"), end: $("#end") };
+const screens = { menu: $("#menu"), help: $("#help"), scores: $("#scores"), pause: $("#pause"), end: $("#end"), online: $("#online") };
 const soundBtn = $("#sound");
 const dpad = $("#dpad");
 const coarse = matchMedia("(pointer: coarse)").matches;
@@ -1942,7 +2251,7 @@ const nMode = () => Number(new FormData($("#menu-form")).get("mode"));
 function refreshMenu() {
   const duo = nMode() === 2;
   $("#field2").hidden = !duo;
-  $("#keys1").textContent = duo ? "ZQSD / WASD" : "ZQSD ou flèches";
+  $("#keys1").textContent = duo ? "ZQSD + Espace" : "ZQSD/flèches + Espace";
 }
 document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener("change", refreshMenu));
 $("#name1").value = store.get("laby_name1", "");
@@ -1981,12 +2290,21 @@ document.querySelectorAll("[data-close]").forEach((b) =>
 
 function pause() {
   if (state.mode !== "play") return;
+  if (net.role) {
+    releaseAll();
+    show("pause");
+    return;
+  }
   state.mode = "pause";
   for (const p of state.players) p.held = [];
   musicStop();
   show("pause");
 }
 function resume() {
+  if (net.role && currentScreen() === "pause") {
+    show(null);
+    return;
+  }
   if (state.mode !== "pause") return;
   state.mode = "play";
   show(null);
@@ -1999,10 +2317,16 @@ function toMenu() {
   dpad.hidden = true;
   show("menu");
 }
+function releaseAll() {
+  for (const d of Object.keys(DIRS)) for (const pi of [0, 1]) releaseDir(pi, d);
+}
 $("#resume").addEventListener("click", resume);
-$("#quit").addEventListener("click", toMenu);
-$("#again").addEventListener("click", () => lastSetup && start(lastSetup.nPlayers, lastSetup.names));
-$("#to-menu").addEventListener("click", toMenu);
+$("#quit").addEventListener("click", () => (net.role ? netQuit() : toMenu()));
+$("#again").addEventListener("click", () => {
+  if (net.role === "host") netHostStart();
+  else if (lastSetup && !net.role) start(lastSetup.nPlayers, lastSetup.names);
+});
+$("#to-menu").addEventListener("click", () => (net.role ? netToLobby() : toMenu()));
 soundBtn.addEventListener("click", () => {
   audioInit();
   setMuted(!A.muted);
@@ -2021,9 +2345,18 @@ const KEYMAP = {
   ArrowDown: [1, "down"],
   ArrowRight: [1, "right"],
 };
+// Quel pingouin commande ce clavier ? En ligne, l'hôte est toujours J1.
+function localPlayer(pi) {
+  if (net.role === "host") return state.players[0];
+  if (net.role) return null;
+  return state.players[state.players.length === 1 ? 0 : pi];
+}
 function pressDir(pi, dir) {
-  const p = state.players[state.players.length === 1 ? 0 : pi];
-  if (!p || state.mode !== "play") return;
+  if (net.role === "player") return netSend({ t: "in", d: dir, on: 1 });
+  pressPlayer(localPlayer(pi), dir);
+}
+function pressPlayer(p, dir) {
+  if (!p || state.mode !== "play" || !Object.hasOwn(DIRS, dir)) return;
   if (p.mini) {
     // Pendant un mini-jeu, les flèches servent au mini-jeu (jamais inversées)
     p.presses++;
@@ -2035,8 +2368,15 @@ function pressDir(pi, dir) {
     p.presses++;
   }
 }
+// Tir : Espace (J1 / solo), Entrée (J2)
+const FIREKEYS = { Space: 0, Enter: 1, NumpadEnter: 1 };
+function shoot(pi) {
+  if (net.role === "player") return netSend({ t: "fire" });
+  fire(localPlayer(pi));
+}
 function releaseDir(pi, dir) {
-  const p = state.players[state.players.length === 1 ? 0 : pi];
+  if (net.role === "player") return netSend({ t: "in", d: dir, on: 0 });
+  const p = localPlayer(pi);
   if (p) p.held = p.held.filter((d) => d !== dir);
 }
 
@@ -2058,21 +2398,37 @@ addEventListener("keydown", (e) => {
     }
   }
   if (e.code === "Escape") {
-    if (state.mode === "play") pause();
-    else if (state.mode === "pause" && currentScreen() === "pause") resume();
-    else if (currentScreen() === "help" || currentScreen() === "scores") show(overlayReturn || "menu");
+    if (currentScreen() === "help" || currentScreen() === "scores") show(overlayReturn || "menu");
+    else if (currentScreen() === "pause") resume();
+    else if (state.mode === "play") pause();
     return;
   }
   if (typing) return;
+  const inGame = state.mode === "play" && !currentScreen();
+  // Spectateur : Tab ou Espace pour changer de joueur regardé
+  if (net.role === "spectator" && inGame && (e.code === "Tab" || e.code === "Space")) {
+    e.preventDefault();
+    netNextView();
+    return;
+  }
   // Codes secrets : on écoute les lettres tapées pendant la partie
-  if (state.mode === "play" && /^[a-zà-ÿ]$/i.test(e.key)) typeKey(e.key.toLowerCase());
+  if (inGame && /^[a-zà-ÿ]$/i.test(e.key)) {
+    const ch = e.key.toLowerCase();
+    if (net.role === "player") netSend({ t: "ch", c: ch });
+    else if (net.role !== "spectator") typeKey(ch);
+  }
   if (e.code === "KeyM") {
     audioInit();
     setMuted(!A.muted);
     return;
   }
+  if (e.code in FIREKEYS && inGame && net.role !== "spectator") {
+    e.preventDefault();
+    if (!e.repeat) shoot(FIREKEYS[e.code]);
+    return;
+  }
   const m = KEYMAP[e.code];
-  if (m && state.mode === "play") {
+  if (m && inGame) {
     e.preventDefault();
     if (!e.repeat) pressDir(m[0], m[1]);
   }
@@ -2082,15 +2438,20 @@ addEventListener("keyup", (e) => {
   if (m) releaseDir(m[0], m[1]);
 });
 addEventListener("blur", () => {
-  for (const p of state.players) p.held = [];
-  if (state.mode === "play") pause();
+  releaseAll();
+  // En ligne la partie ne s'arrête pas pour les autres
+  if (state.mode === "play" && !net.role) pause();
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && state.mode === "play") pause();
+  if (document.hidden && state.mode === "play" && !net.role) pause();
 });
 
-// Croix directionnelle tactile
-dpad.querySelectorAll("button").forEach((b) => {
+// Croix directionnelle tactile (+ bouton de tir au centre)
+$("#dpad-fire").addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  shoot(0);
+});
+dpad.querySelectorAll("button[data-dir]").forEach((b) => {
   const dir = b.dataset.dir;
   const on = (e) => {
     e.preventDefault();
@@ -2114,6 +2475,7 @@ const CRITERIA = {
   doors: { label: "Portes", cmp: (a, b) => b.doors - a.doors || b.score - a.score },
   time: { label: "Temps", cmp: (a, b) => a.time - b.time || b.score - a.score, ok: (e) => e.found !== false },
   secrets: { label: "Secrets", cmp: (a, b) => (b.secrets || 0) - (a.secrets || 0) || b.score - a.score },
+  walls: { label: "Murs", cmp: (a, b) => (b.walls || 0) - (a.walls || 0) || b.score - a.score },
 };
 const scoreView = { mode: "Solo", crit: "score" };
 const nameKey = (n) => n.trim().toLowerCase();
@@ -2123,6 +2485,7 @@ function bestPerName(list, mode, crit) {
   const c = CRITERIA[crit];
   const best = new Map();
   for (const e of list) {
+    if (!e || typeof e.name !== "string") continue; // entrée abîmée : on l'ignore
     if (e.mode !== mode || (c.ok && !c.ok(e))) continue;
     const k = nameKey(e.name);
     const cur = best.get(k);
@@ -2135,7 +2498,9 @@ function saveScores() {
   const list = store.get("laby_scores", []);
   const mode = state.players.length === 1 ? "Solo" : "Duo";
   state.records = [];
-  for (const p of state.players) {
+  if (net.role === "spectator") return;
+  const mine = net.role ? [state.players[net.role === "host" ? 0 : 1]].filter(Boolean) : state.players;
+  for (const p of mine) {
     const prev = bestPerName(list, mode, "score").find((e) => nameKey(e.name) === nameKey(p.name));
     if (!prev || p.score > prev.score) state.records.push(p.name);
     list.push({
@@ -2146,6 +2511,8 @@ function saveScores() {
       steps: p.steps,
       presses: p.presses,
       secrets: p.secrets,
+      walls: p.walls,
+      shots: p.shots,
       found: state.finder === p,
       mode,
       date: Date.now(),
@@ -2186,6 +2553,7 @@ function renderScores() {
     ["doors", "Portes", (e) => e.doors],
     ["time", "Temps", (e) => (e.found === false ? "—" : fmtTime(e.time))],
     ["secrets", "Secrets", (e) => e.secrets ?? 0],
+    ["walls", "Murs", (e) => e.walls ?? 0],
   ];
   const t = el("table");
   t.append(el("tr", {}, el("th", {}, "#"), el("th", {}, "Pseudo"), ...cols.map(([k, h]) => el("th", { class: k === scoreView.crit ? "num hl" : "num" }, h))));
@@ -2238,8 +2606,12 @@ function showEnd() {
     ["Touches pressées", ...ps.map((p) => p.presses)],
     ["Effets subis", ...ps.map((p) => p.effectsTaken)],
     ["Secrets trouvés", ...ps.map((p) => p.secrets)],
+    ["Boules lancées", ...ps.map((p) => p.shots)],
+    ["Murs cassés", ...ps.map((p) => p.walls)],
     ["Temps", ...ps.map(() => fmtTime(state.time))],
   ];
+  // En ligne, seul l'hôte relance la partie
+  $("#again").hidden = !!net.role && net.role !== "host";
   $("#end-stats").replaceChildren(table([[""], ...ps.map((p) => [p.name, 1])], rows, (i) => i === 0));
   const rec = state.records || [];
   $("#end-record").hidden = !rec.length;

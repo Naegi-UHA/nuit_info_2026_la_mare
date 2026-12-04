@@ -7,6 +7,7 @@ Jeu de labyrinthe en pixel art (défi Lasergame Evolution). Thème : glacial, mu
 
 - **Page du jeu** : `labyrinthe.html` (accessible depuis la porte « Labyrinthe » de l'accueil)
 - **Code** : `js/labyrinthe.js`, `css/labyrinthe.css` — aucune dépendance, tout est dessiné sur un `<canvas>` et les sons/musiques sont synthétisés en direct (Web Audio), donc libres de droits.
+- **Mode en ligne** : `js/labyrinthe-online.js` — charge [PeerJS](https://peerjs.com/) (depuis cdnjs) uniquement quand on joue en ligne.
 
 ### Lancer une partie
 
@@ -36,14 +37,24 @@ Effets possibles derrière une porte (un message signale la fin de chaque effet)
 | Quête du conservateur | retrouver un objet perdu (flèche jaune autour du pingouin) : +3 | 45 s |
 | Mini-jeu « pêche au hareng » | appuyer sur une flèche quand le curseur est dans le vert : +2 | 7 s |
 | Mini-jeu « danse du pingouin » | mémoriser 4 flèches puis les rejouer : +3 | 7 s |
+| Atelier des tirs | les boules de neige changent : **Triplex** (3 boules en éventail), **Rebondix** (ricochent jusqu'à 3 fois), **Méga-Boule 3000** (casse un mur fissuré d'un seul tir, sonne les robots 6 s) ou **Canon Rétro** (tire derrière soi) | 15 s |
 | Porte en carton | rien | — |
 | Sortie | fin de la partie, +3 | — |
 
-**Commandes** : ZQSD / WASD ou flèches (solo) ; en duo J1 = ZQSD/WASD, J2 = flèches. Échap = pause, M = son. Croix directionnelle à l'écran sur mobile.
+**Boules de neige et murs fissurés** : Espace lance une boule de neige dans la direction du dernier pas (viseur jaune). Les murs **fissurés** cèdent au 2ᵉ tir et ouvrent un raccourci ; quelques fissures sont des trompe-l'œil qui ne cassent jamais (« TONK », du temps perdu). Une boule sonne un Frigo-Tron 3 s ; en duo, elle gèle l'autre joueur 0,7 s.
+
+**Commandes** : ZQSD / WASD ou flèches + Espace pour tirer (solo) ; en duo J1 = ZQSD/WASD + Espace, J2 = flèches + Entrée. Échap = pause, M = son. Croix directionnelle avec bouton TIR à l'écran sur mobile.
 
 **Duo (local)** : écran partagé, même labyrinthe et mêmes portes. La partie s'arrête dès que l'un des deux trouve la sortie ; le meilleur score gagne (en cas d'égalité, celui qui a trouvé la sortie).
 
-**Classement** : enregistré sur l'appareil, séparé en Solo et Duo, avec le meilleur résultat de chaque pseudo. On peut le trier par points, portes franchies, temps (parties où la sortie a été trouvée) ou secrets découverts.
+**En ligne** (sans compte) : le bouton **En ligne** du menu crée un salon et affiche un lien (`labyrinthe.html#salon=CODE`) à envoyer. La personne qui l'ouvre choisit :
+
+- **Jouer** : elle devient J2, chacun sur son propre écran (le premier invité qui choisit « Jouer » prend la place, les suivants regardent) ;
+- **Regarder** : spectateur, on suit l'hôte (Tab, Espace ou clic pour passer d'un joueur à l'autre). On peut arriver en cours de partie.
+
+Les navigateurs se connectent directement entre eux (WebRTC) ; le serveur public gratuit de PeerJS sert seulement à les mettre en relation. L'appareil de l'hôte fait tourner la partie et envoie l'état aux invités ~30 fois par seconde : il doit garder la page ouverte. En ligne, la pause ne stoppe pas le jeu ; seul l'hôte peut relancer ou arrêter la partie. Chaque appareil enregistre dans son classement uniquement son propre joueur.
+
+**Classement** : enregistré sur l'appareil, séparé en Solo et Duo, avec le meilleur résultat de chaque pseudo. On peut le trier par points, portes franchies, temps (parties où la sortie a été trouvée), secrets découverts ou murs cassés.
 
 ### Actions et séquences cachées
 

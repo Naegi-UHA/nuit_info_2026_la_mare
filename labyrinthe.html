@@ -15,6 +15,7 @@
     />
     <link rel="stylesheet" href="css/labyrinthe.css" />
     <script src="js/labyrinthe.js" defer></script>
+    <script src="js/labyrinthe-online.js" defer></script>
   </head>
   <body>
     <canvas id="game" aria-label="Labyrinthe du musée givré"></canvas>
@@ -44,16 +45,17 @@
         </fieldset>
 
         <label class="field"
-          >Pseudo J1 <small id="keys1">ZQSD ou flèches</small>
+          >Pseudo J1 <small id="keys1">ZQSD/flèches + Espace</small>
           <input id="name1" maxlength="12" placeholder="Pingu" />
         </label>
         <label class="field" id="field2" hidden
-          >Pseudo J2 <small>Flèches</small>
+          >Pseudo J2 <small>Flèches + Entrée</small>
           <input id="name2" maxlength="12" placeholder="Pinga" />
         </label>
 
         <button type="submit" class="px big">Jouer</button>
         <div class="row">
+          <button type="button" class="px" id="online-btn">En ligne</button>
           <button type="button" class="px" data-open="help">Aide</button>
           <button type="button" class="px" data-open="scores">
             Classement
@@ -84,10 +86,10 @@
 
         <h3>Commandes</h3>
         <ul>
-          <li><b>Solo</b> : ZQSD (ou WASD) ou flèches</li>
-          <li><b>Duo</b> : J1 ZQSD / WASD — J2 flèches</li>
+          <li><b>Solo</b> : ZQSD (ou WASD) ou flèches, <b>Espace</b> pour lancer une boule de neige</li>
+          <li><b>Duo</b> : J1 ZQSD / WASD + Espace — J2 flèches + Entrée</li>
           <li><b>Échap</b> : pause — <b>M</b> : couper le son</li>
-          <li>Sur mobile : la croix directionnelle à l'écran</li>
+          <li>Sur mobile : la croix directionnelle à l'écran (TIR au centre)</li>
         </ul>
 
         <h3>Ce que rapporte une porte</h3>
@@ -112,12 +114,23 @@
           <tr><td><i style="--c: #ffd23f"></i>Quête du conservateur</td><td>retrouve l'objet perdu (suis la flèche jaune) : +3</td><td class="num">45 s</td></tr>
           <tr><td><i style="--c: #7fe0ff"></i>Mini-jeu : pêche</td><td>une flèche quand le curseur est dans le vert : +2</td><td class="num">7 s</td></tr>
           <tr><td><i style="--c: #c99bff"></i>Mini-jeu : danse</td><td>retiens 4 flèches puis rejoue-les : +3</td><td class="num">7 s</td></tr>
+          <tr><td><i style="--c: #7fe0ff"></i>Atelier des tirs</td><td>tes boules de neige changent : Triplex (3 boules), Rebondix (ricochent 3 fois), Méga-Boule (casse un mur fissuré d'un coup, sonne 6 s) ou Canon Rétro (tire derrière toi)</td><td class="num">15 s</td></tr>
           <tr><td><i style="--c: #c9b08a"></i>Porte en carton</td><td>il ne se passe rien</td><td class="num">—</td></tr>
           <tr><td><i style="--c: #9be7c4"></i>La sortie</td><td>fin de la partie, +3</td><td class="num">—</td></tr>
         </table>
         <p>
           Les lunettes et la lampe s'annulent l'une l'autre. Pendant un
           mini-jeu tu ne bouges pas, mais les robots ne peuvent pas t'attraper.
+        </p>
+
+        <h3>Boules de neige et murs fissurés</h3>
+        <p>
+          Ta boule de neige part dans la direction de ton dernier pas (petit
+          viseur jaune). Certains murs de glace sont <b>fissurés</b> : deux
+          boules suffisent à les briser et à t'ouvrir un raccourci. Méfie-toi,
+          quelques fissures sont peintes en trompe-l'œil : <b>TONK</b>, elles
+          ne cèdent jamais et tu perds ton temps. Une boule sonne aussi un
+          Frigo-Tron 3 s (et gèle ton partenaire un court instant en duo).
         </p>
 
         <h3>Attention aux Frigo-Trons</h3>
@@ -132,6 +145,20 @@
         <p>
           Même labyrinthe, mêmes portes, écran partagé. La partie s'arrête dès
           que l'un de vous trouve la sortie : le meilleur score gagne.
+        </p>
+
+        <h3>En ligne</h3>
+        <p>
+          <b>En ligne</b> crée un salon et donne un lien à envoyer. Celui qui
+          l'ouvre choisit <b>Jouer</b> (il devient J2, chacun sur son écran) ou
+          <b>Regarder</b> (spectateur : Tab, Espace ou un clic pour changer de
+          joueur suivi). Pas de compte : les navigateurs se connectent
+          directement entre eux.
+        </p>
+        <p>
+          C'est l'appareil de l'hôte qui fait tourner la partie : il doit
+          garder la page ouverte. En ligne, la pause ne stoppe pas le jeu et
+          seul l'hôte peut relancer une partie.
         </p>
         <p class="muted">
           Des combinaisons de portes cachent des secrets… et certains mots
@@ -154,6 +181,7 @@
           <button type="button" class="tab" data-crit="doors">Portes</button>
           <button type="button" class="tab" data-crit="time">Temps</button>
           <button type="button" class="tab" data-crit="secrets">Secrets</button>
+          <button type="button" class="tab" data-crit="walls">Murs</button>
         </div>
         <div id="scores-list"></div>
         <p class="muted note">
@@ -165,6 +193,36 @@
           <button type="button" class="px danger" id="scores-clear">
             Effacer
           </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== En ligne ===== -->
+    <section id="online" class="overlay" hidden>
+      <div class="panel">
+        <h2 id="on-title">Partie en ligne</h2>
+        <p id="on-status" class="on-status" role="status"></p>
+        <div id="on-host" hidden>
+          <label class="field"
+            >Lien à partager
+            <input id="on-link" readonly />
+          </label>
+          <button type="button" class="px small" id="on-copy">Copier le lien</button>
+        </div>
+        <div id="on-join" hidden>
+          <label class="field"
+            >Ton pseudo
+            <input id="on-name" maxlength="12" placeholder="Pinga" />
+          </label>
+          <div class="row">
+            <button type="button" class="px big" id="on-play">Jouer</button>
+            <button type="button" class="px" id="on-watch">Regarder</button>
+          </div>
+        </div>
+        <ul id="on-people" class="people"></ul>
+        <div class="row">
+          <button type="button" class="px big" id="on-start" hidden>Lancer la partie</button>
+          <button type="button" class="px" id="on-leave">Quitter</button>
         </div>
       </div>
     </section>
@@ -202,6 +260,7 @@
       <button type="button" data-dir="left" aria-label="Gauche">◀</button>
       <button type="button" data-dir="right" aria-label="Droite">▶</button>
       <button type="button" data-dir="down" aria-label="Bas">▼</button>
+      <button type="button" id="dpad-fire" class="fire" aria-label="Lancer une boule de neige">TIR</button>
     </div>
 
     <button type="button" id="sound" class="px small sound">Son : oui</button>
